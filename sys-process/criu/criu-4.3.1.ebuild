@@ -8,7 +8,7 @@ inherit toolchain-funcs linux-info flag-o-matic distutils-r1
 
 DESCRIPTION="Checkpoint/Restore tool"
 HOMEPAGE="https://criu.org/"
-SRC_URI="https://github.com/checkpoint-restore/criu/tarball/2b7ac603cda31d015d91c856c34c557cb2300e7d -> criu-4.3-2b7ac60.tar.gz"
+SRC_URI="https://github.com/checkpoint-restore/criu/tarball/3ce556b7e8291c1bfdca974962f6282d7802b69f -> criu-4.3.1-3ce556b.tar.gz"
 
 LICENSE="GPL-2"
 SLOT="0"
