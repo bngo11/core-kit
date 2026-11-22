@@ -6,7 +6,7 @@ inherit autotools libtool
 
 DESCRIPTION="A C library for parsing and emitting YAML"
 HOMEPAGE="https://github.com/yaml/libyaml"
-SRC_URI="https://github.com/yaml/libyaml/tarball/65d19898a301b817261003b00d1dcef00895a7b4 -> libyaml-0.2.5-65d1989.tar.gz"
+SRC_URI="https://github.com/yaml/libyaml/tarball/fc96aa689026e314f2177e69a2903ef045aec571 -> libyaml-0.2.6-fc96aa6.tar.gz"
 
 LICENSE="MIT"
 SLOT="0"

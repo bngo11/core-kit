@@ -8,7 +8,7 @@ go-module_set_globals
 
 DESCRIPTION="Docker CLI plugin for extended build capabilities with BuildKit"
 HOMEPAGE="https://github.com/docker/buildx"
-SRC_URI="https://github.com/docker/buildx/tarball/996f9f1f5b75cb5b48da3cda89035c986bb6be17 -> buildx-0.39.0-996f9f1.tar.gz"
+SRC_URI="https://github.com/docker/buildx/tarball/aef00094bafba9d70c5f51e30c26f9f2b31b6ad4 -> buildx-0.39.1-aef0009.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="2"
@@ -34,8 +34,8 @@ src_compile() {
 	local _buildx_r='github.com/docker/buildx'
 	go build -o docker-buildx \
 		-ldflags "-linkmode=external
-		-X $_buildx_r/version.Version=0.39.0
-		-X $_buildx_r/version.Revision=996f9f1f5b75cb5b48da3cda89035c986bb6be17
+		-X $_buildx_r/version.Version=0.39.1
+		-X $_buildx_r/version.Revision=aef00094bafba9d70c5f51e30c26f9f2b31b6ad4
 		-X $_buildx_r/version.Package=$_buildx_r" \
 		./cmd/buildx
 }

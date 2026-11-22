@@ -6,7 +6,7 @@ inherit bash-completion-r1 golang-base golang-vcs-snapshot linux-info systemd ud
 
 DESCRIPTION="The core functions you need to create Docker images and run Docker containers"
 HOMEPAGE="https://www.docker.com/ https://github.com/moby/moby"
-SRC_URI="https://github.com/moby/moby/tarball/320259ace9cacaf345dd04207b28a26554ae95c2 -> moby-29.9.3-320259a.tar.gz"
+SRC_URI="https://github.com/moby/moby/tarball/f411721f04b2d1f8e1ab6aff34037acac7189520 -> moby-29.10.0-f411721.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="0"
@@ -216,9 +216,9 @@ pkg_setup() {
 }
 
 src_compile() {
-	export DOCKER_GITCOMMIT="320259a"
+	export DOCKER_GITCOMMIT="f411721"
 	export GOPATH="${WORKDIR}/${P}"
-	export VERSION="29.9.3-funtoo"
+	export VERSION="29.10.0-funtoo"
 
 	# setup CFLAGS and LDFLAGS for separate build target
 	# see https://github.com/tianon/docker-overlay/pull/10

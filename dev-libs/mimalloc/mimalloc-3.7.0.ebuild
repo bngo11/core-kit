@@ -6,7 +6,7 @@ inherit cmake-multilib
 
 DESCRIPTION="mimalloc is a compact general purpose allocator with excellent performance."
 HOMEPAGE="https://github.com/microsoft/mimalloc"
-SRC_URI="https://github.com/microsoft/mimalloc/tarball/56dc5eb80145f9a3ba7ca23d47c6a248b9d8586c -> mimalloc-3.6.1-56dc5eb.tar.gz"
+SRC_URI="https://github.com/microsoft/mimalloc/tarball/1ed67b5156a763441d2ec3c20221a7b3cd866129 -> mimalloc-3.7.0-1ed67b5.tar.gz"
 
 LICENSE="MIT"
 SLOT="0/2"
