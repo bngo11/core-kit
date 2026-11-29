@@ -1,0 +1,13 @@
+BDEPEND=>=app-portage/elt-patches-20170815 || ( >=sys-devel/automake-1.17:1.17 ) >=sys-devel/autoconf-2.71 >=sys-devel/libtool-2.4
+DEFINED_PHASES=configure install prepare
+DEPEND=sys-libs/ncurses dev-libs/log4cplus app-text/docbook2X perl? ( virtual/perl )
+EAPI=7
+HOMEPAGE=https://www.i-scream.org/libstatgrab/
+IUSE=examples perl static-libs
+KEYWORDS=*
+LICENSE=|| ( GPL-2 LGPL-2.1 )
+RDEPEND=sys-libs/ncurses dev-libs/log4cplus app-text/docbook2X perl? ( virtual/perl )
+SLOT=0
+SRC_URI=https://github.com/libstatgrab/libstatgrab/releases/download/LIBSTATGRAB_0_92_2/libstatgrab-0.92.2.tar.gz -> libstatgrab-0.92.2.tar.gz
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	libtool	f143db5a74ccd9ca28c1234deffede96	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	24921b57d6561d87cbef4916a296ada4
+_md5_=9a9e330b742b33619ff86d4e39127b7d
