@@ -9,6 +9,6 @@ KEYWORDS=*
 LICENSE=ISC
 RDEPEND=libressl? ( dev-libs/libressl:0= ) !libressl? ( dev-libs/openssl:0= ) sys-libs/zlib:=
 SLOT=0
-SRC_URI=https://github.com/starship/starship/tarball/f8e4e2155542cc84f49b342122d371f74e0ad253 -> starship-1.27.0-f8e4e21.tar.gz https://direct.funtoo.org/bb/b9/3a/bbb93acd35c517d521356e7ea8f869ac8d972da69575ef43a3c700ed6e48bf365137f9bdda1f3af74fd0cfad7e3234fe0cb92564daa17c036bcc5b878c3e77ef -> starship-1.27.0-funtoo-crates-bundle-b52a6de1a5f27cb021e9cc0842e18f82de9140acef6b6fc25a710cd82f97eeb9a6bef49216e392d60dc3b45d33a57970deafc59375028f4850907767e137c56f.tar.gz
+SRC_URI=https://github.com/starship/starship/tarball/ba231256ab937d08262f9081103eae88081d343f -> starship-1.28.0-ba23125.tar.gz https://direct.funtoo.org/7a/a6/44/7aa644a43d79e47d3f0fb310b1e5ec41e81339bab39276603aafb5ad700bd23300507de8a9fbf24530b60c9bbfe90865651847546a3c452a14e254b016d49f89 -> starship-1.28.0-funtoo-crates-bundle-7389781149487b76f8e8f083f01b79045ee53a65b548f9aec7689ae2e16a6f77c818476ad940e682a4e1c64c3b1e9a92bf449cf976b838acf861edc312c95b28.tar.gz
 _eclasses_=cargo	a3e90d3e6ca8541d967cff212149cffc	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	toolchain-funcs	24921b57d6561d87cbef4916a296ada4
-_md5_=05b0cd2b79f2c35bf235fc1dea6ab204
+_md5_=faefe3aa0dc0753f090dd709ae0c6813

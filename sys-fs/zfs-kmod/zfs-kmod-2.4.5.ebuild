@@ -8,7 +8,7 @@ inherit autotools flag-o-matic linux-mod-r1 multiprocessing
 DESCRIPTION="Linux ZFS kernel module for sys-fs/zfs"
 HOMEPAGE="https://github.com/openzfs/zfs"
 
-MODULES_KERNEL_MAX=7.2
+MODULES_KERNEL_MAX=7.3
 MODULES_KERNEL_MIN=3.10
 
 SRC_URI="https://github.com/openzfs/zfs/tarball/923f0bea451d1ef44592df584536806689ac020d -> zfs-2.4.5-923f0be.tar.gz"
