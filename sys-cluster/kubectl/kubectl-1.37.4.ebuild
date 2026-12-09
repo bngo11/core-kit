@@ -5,8 +5,8 @@ inherit bash-completion-r1 go-module
 
 DESCRIPTION="CLI to run commands against Kubernetes clusters"
 HOMEPAGE="https://kubernetes.io"
-SRC_URI="https://github.com/kubernetes/kubernetes/tarball/97e53797606b3555558f6f5f64ca133d6fef5c4e -> kubernetes-1.37.3-97e5379.tar.gz
-https://direct.funtoo.org/81/08/8f/81088f83b802d46a58c1c613e9e36d17bd59867684bfec213516851c79996c52bdb032ff524d75e1683255f26b5496344b92063b1a907fa695f8c553ef4c8fe7 -> kubectl-1.37.3-funtoo-go-bundle-a229e36b2043dd2e46bc203cda8c376b6754342cf1659577dc6480dcbe947c4fed377a23875ea21b1c27cf909ad1842523bcfda490765258a22d2a20e2d024d8.tar.gz"
+SRC_URI="https://github.com/kubernetes/kubernetes/tarball/a47f1247a6227255a141502a548fde1828133c6f -> kubernetes-1.37.4-a47f124.tar.gz
+https://direct.funtoo.org/2b/19/24/2b1924ee9ba1267c4cd661e2095be5d6e306b60cfc66864c9dab18cc867e7d7478ce8e6b8d66bba953c793de588410ce025d2de3b49b24ed4ac6715d184fdda0 -> kubectl-1.37.4-funtoo-go-bundle-04732c66a70092b2f3d1e0a62b166fd42f922f0445ac92038f1e17102b5f6096bd95ed9b004a7357a4d762518452d31869c915936b167bfc30c46b95a549f6c0.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="0"
