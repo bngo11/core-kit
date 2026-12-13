@@ -6,7 +6,7 @@ inherit bash-completion-r1 golang-vcs-snapshot
 
 DESCRIPTION="The command-line interface for Docker"
 HOMEPAGE="https://www.docker.com/ https://github.com/docker/cli"
-SRC_URI="https://github.com/docker/cli/tarball/c48360f51c53d2029ab6721ad4d012f9e14df846 -> cli-29.10.1-c48360f.tar.gz"
+SRC_URI="https://github.com/docker/cli/tarball/57d3ebd50e85d419aea23dcbab0d012e0863e930 -> cli-29.10.2-57d3ebd.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="0"
@@ -43,8 +43,8 @@ src_compile() {
 	export CGO_LDFLAGS="-L${ESYSROOT}/usr/$(get_libdir)"
 		emake \
 		LDFLAGS="$(usex hardened '-extldflags -fno-PIC' '')" \
-		VERSION="29.10.1-funtoo" \
-		GITCOMMIT="c48360f" \
+		VERSION="29.10.2-funtoo" \
+		GITCOMMIT="57d3ebd" \
 		dynbinary
 
 	# build man pages

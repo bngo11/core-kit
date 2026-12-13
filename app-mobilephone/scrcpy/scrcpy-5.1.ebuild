@@ -6,8 +6,8 @@ inherit meson
 
 DESCRIPTION="Display and control your Android device"
 HOMEPAGE="https://github.com/Genymobile/scrcpy"
-SRC_URI="https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/scrcpy-server-v5.0.1 -> scrcpy-server-v5.0.1
-         https://github.com/Genymobile/scrcpy/archive/refs/tags/v5.0.1.tar.gz -> scrcpy-5.0.1.tar.gz"
+SRC_URI="https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-server-v5.1 -> scrcpy-server-v5.1
+         https://github.com/Genymobile/scrcpy/archive/refs/tags/v5.1.tar.gz -> scrcpy-5.1.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="0"
