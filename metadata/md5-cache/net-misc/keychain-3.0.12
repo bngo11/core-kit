@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst unpack
+DESCRIPTION=manage ssh and GPG keys in a convenient and secure manner. Frontend for ssh-agent/ssh-add
+EAPI=7
+HOMEPAGE=https://kernel-seeds.org/projects/keychain/
+KEYWORDS=*
+LICENSE=GPL-2
+RDEPEND=app-shells/bash || ( net-misc/openssh net-misc/ssh )
+SLOT=0
+SRC_URI=https://github.com/danielrobbins/keychain/releases/download/3.0.12/keychain-3.0.12.pyz -> keychain-3.0.12.pyz
+_md5_=e24a108e86197c1b6beb778b73704d35

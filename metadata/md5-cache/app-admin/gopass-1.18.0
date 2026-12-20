@@ -1,0 +1,14 @@
+BDEPEND=>=dev-lang/go-1.12 app-arch/unzip
+DEFINED_PHASES=install postinst prepare unpack
+DEPEND=dev-lang/go
+DESCRIPTION=a simple but powerful password manager for the terminal
+EAPI=7
+HOMEPAGE=https://www.gopass.pw/
+KEYWORDS=*
+LICENSE=MIT Apache-2.0 BSD MPL-2.0 BSD-2
+RDEPEND=dev-vcs/git app-crypt/gnupg
+RESTRICT=strip test
+SLOT=0
+SRC_URI=https://github.com/gopasspw/gopass/tarball/babeccebf3e29d00dc4bdf7d1ad98342573208f9 -> gopass-1.18.0-babecce.tar.gz https://direct.funtoo.org/c8/04/3a/c8043a04eeb35a271e7fd74d09ccc3c80d87facab85faa809757d8d061f53f85577f8219090d0d5d7d6504bec7806cb01f16a8ae56e56f16df006efafebb5c92 -> gopass-1.18.0-funtoo-go-bundle-dca2f5724bfd0adbdd30c26d51f95eb12165c2617974873cc044f2682b2c01aa69d157f28e2e9aaed426904e4a4dce3cd7db90a6584da008ffb610623cb49377.tar.gz
+_eclasses_=go-module	cb10a443c46556a15ed035d7a99128e8	xdg-utils	14d00d009167652b1fa363e55effe213
+_md5_=f7bb406cbd22b252362b0973190445cf
