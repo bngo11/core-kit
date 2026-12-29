@@ -45,9 +45,6 @@ src_prepare() {
 	mv Doc/zshall.1 Doc/zshall.1.soelim || die
 	soelim Doc/zshall.1.soelim > Doc/zshall.1 || die
 
-	# add openrc specific options for init.d completion
-	eapply "${FILESDIR}"/${PN}-5.3-init.d-gentoo.diff
-
 	default
 
 	hprefixify configure.ac
