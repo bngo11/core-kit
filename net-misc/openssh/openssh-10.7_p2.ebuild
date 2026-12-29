@@ -10,7 +10,7 @@ PARCH=${P/_}
 
 DESCRIPTION="Port of OpenBSD's free SSH release"
 HOMEPAGE="https://www.openssh.com/"
-SRC_URI="https://github.com/openssh/openssh-portable/tarball/5e40d7ea67ed844661e51539d169c20f6c8cfc07 -> openssh-portable-10.7_p1-5e40d7e.tar.gz"
+SRC_URI="https://github.com/openssh/openssh-portable/tarball/5e40d7ea67ed844661e51539d169c20f6c8cfc07 -> openssh-portable-10.7_p2-5e40d7e.tar.gz"
 S="${WORKDIR}/openssh-openssh-portable-5e40d7e"
 
 LICENSE="BSD GPL-2"
