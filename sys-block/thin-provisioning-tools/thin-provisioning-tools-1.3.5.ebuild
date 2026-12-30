@@ -217,7 +217,7 @@ LICENSE="GPL-3"
 # Dependent crate licenses
 LICENSE+=" Apache-2.0 BSD ISC MIT MPL-2.0 Unicode-3.0 ZLIB"
 SLOT="0"
-IUSE="io-uring"
+IUSE="io_uring"
 
 RDEPEND="virtual/libudev:="
 # libdevmapper.h needed for devicemapper-sys crate
@@ -253,7 +253,7 @@ src_unpack() {
 }
 
 src_configure() {
-	local myfeatures=( $(usev io-uring io_uring) )
+	local myfeatures=( $(usev io_uring) )
 	cargo_src_configure
 }
 

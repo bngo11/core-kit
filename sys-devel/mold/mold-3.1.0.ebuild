@@ -4,7 +4,7 @@ EAPI=7
 
 inherit cmake toolchain-funcs
 
-DESCRIPTION="mold 🦠: A Modern Linker in Rust 🦀"
+DESCRIPTION="mold: A Modern Linker in Rust 🦀"
 HOMEPAGE="https://github.com/rui314/mold"
 SRC_URI="https://github.com/rui314/mold/tarball/8293c8b8f50c0fddb35cfb02ec1af445732841c0 -> mold-3.1.0-8293c8b.tar.gz"
 
