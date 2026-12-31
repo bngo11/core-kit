@@ -7,13 +7,13 @@ inherit flag-o-matic
 
 DESCRIPTION="Tools to monitor storage systems to provide advanced warning of disk degradation"
 HOMEPAGE="https://www.smartmontools.org"
-SRC_URI="https://github.com/smartmontools/smartmontools/tarball/f276b249fdc84019403491303479485030ac7c80 -> smartmontools-7.5-f276b24.tar.gz"
+SRC_URI="https://github.com/smartmontools/smartmontools/tarball/898b7b2de3645d84a308250c510da00ec4baeb83 -> smartmontools-8.0-898b7b2.tar.gz"
 
 LICENSE="GPL-2"
 SLOT="0"
 IUSE="caps +daemon selinux static +update-drivedb"
 KEYWORDS="*"
-S="${WORKDIR}/smartmontools-smartmontools-f276b24/${PN}/"
+S="${WORKDIR}/smartmontools-smartmontools-898b7b2/${PN}/"
 
 DEPEND="
 	caps? (
