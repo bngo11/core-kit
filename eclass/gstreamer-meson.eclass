@@ -328,7 +328,7 @@ gstreamer_multilib_src_configure() {
 	fi
 
 	if grep -qF "option('package-origin'" "${EMESON_SOURCE}"/meson_options.txt ; then
-		gst_conf+=( -Dpackage-origin="https://www.funtoo.org" )
+		gst_conf+=( -Dpackage-origin="https://gitlab.com/shadow5061607/funtoo" )
 	fi
 
 	einfo "Configuring to build ${GST_PLUGINS_ENABLED} plugin(s) ..."

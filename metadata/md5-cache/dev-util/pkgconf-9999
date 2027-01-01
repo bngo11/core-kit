@@ -9,5 +9,5 @@ PROPERTIES=live
 RDEPEND=pkg-config? ( !dev-util/pkgconfig !dev-util/pkg-config-lite !dev-util/pkgconfig-openbsd[pkg-config] )
 RESTRICT=!test? ( test )
 SLOT=0/3
-_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	eqawarn	bb3d80ca38bc542ed397ab65f64256a6	git-r3	7dcb8a92f5a091f13e82494fa317ca4b	libtool	f143db5a74ccd9ca28c1234deffede96	multibuild	b2c915190b051f55a23b9354b9849847	multilib	d410501a125f99ffb560b0c523cd3d1e	multilib-build	dbed54cab0d2fac962c6342aeae40ef9	multilib-minimal	8bddda43703ba94d8341f4e247f97566	toolchain-funcs	24921b57d6561d87cbef4916a296ada4
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	eqawarn	bb3d80ca38bc542ed397ab65f64256a6	git-r3	ae4fd4a38e98f1a177c42998178efa73	libtool	f143db5a74ccd9ca28c1234deffede96	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multilib-build	f7a282df4f623e2f9ff89afcd451b74c	multilib-minimal	1c674e70d4a5a3380497c53c3f9184c6	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=e9f75ed8d7aad0337fa506510366898f

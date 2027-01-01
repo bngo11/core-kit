@@ -22,7 +22,6 @@ mail-mta
 media-libs
 media-plugins
 media-sound
-net-dialup
 net-dns
 net-firewall
 net-libs

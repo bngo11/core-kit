@@ -11,5 +11,5 @@ REQUIRED_USE=|| ( ruby_targets_ruby30 )
 RESTRICT=test !test? ( test )
 SLOT=0
 SRC_URI=https://github.com/hashicorp/vagrant/archive/v2.2.10.tar.gz -> vagrant-2.2.10.tar.gz
-_eclasses_=bash-completion-r1	47a7402d95930413ce25ba8d857339bb	estack	43ddf5aaffa7a8d0482df54d25a66a1f	multilib	d410501a125f99ffb560b0c523cd3d1e	ruby-fakegem	1518a47312d993da9ebf02f89bdeac44	ruby-ng	b696b71528105a90c4e44b101bd7f8ed	ruby-utils	3791942eec3367882de76288f91c9d78	toolchain-funcs	24921b57d6561d87cbef4916a296ada4
+_eclasses_=bash-completion-r1	69a79f8e32ae338dd3d724beb11cb964	estack	43ddf5aaffa7a8d0482df54d25a66a1f	multilib	d410501a125f99ffb560b0c523cd3d1e	ruby-fakegem	1518a47312d993da9ebf02f89bdeac44	ruby-ng	7b0ee155994d63119af585a79fc43eaa	ruby-utils	3791942eec3367882de76288f91c9d78	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=f1f6b137c01f033bd398e7c193f5d132

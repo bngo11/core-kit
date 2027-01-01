@@ -7,7 +7,7 @@
 # @AUTHOR:
 # Author: Michał Górny <mgorny@gentoo.org>
 # Based on work of: Krzysztof Pawlik <nelchael@gentoo.org>
-# @SUPPORTED_EAPIS: 5 6 7
+# @SUPPORTED_EAPIS: 5 6 7 8
 # @BLURB: Utility functions for packages with Python parts.
 # @DESCRIPTION:
 # A utility eclass providing functions to query Python implementations,
@@ -31,7 +31,7 @@ if [[ ! ${_PYTHON_UTILS_R1} ]]; then
 
 [[ ${EAPI:-0} == [012345] ]] && inherit eutils multilib
 [[ ${EAPI} == [567] ]] && inherit eapi8-dosym
-[[ ${EAPI} == [67] ]] && inherit multiprocessing
+[[ ${EAPI} == [678] ]] && inherit multiprocessing
 inherit toolchain-funcs
 
 # @ECLASS-VARIABLE: _PYTHON_ALL_IMPLS
@@ -41,7 +41,7 @@ inherit toolchain-funcs
 _PYTHON_ALL_IMPLS=(
 	pypy3
 	python2_7
-	python3_{7,8,9,10,12,14}
+	python3_{12,14}
 )
 readonly _PYTHON_ALL_IMPLS
 
@@ -53,7 +53,7 @@ _PYTHON_HISTORICAL_IMPLS=(
 	jython2_7
 	pypy pypy1_{8,9} pypy2_0
 	python2_{5,6}
-	python3_{1,2,3,4,5}
+	python3_{1,2,3,4,5,6,7,8,9,10,11}
 )
 readonly _PYTHON_HISTORICAL_IMPLS
 
@@ -89,7 +89,7 @@ _python_impl_supported() {
 	# keep in sync with _PYTHON_ALL_IMPLS!
 	# (not using that list because inline patterns shall be faster)
 	case "${impl}" in
-		python2_7|python3_[56789]|python3_10|python3_12|python3_14|jython2_7|python2+|python3+|python3_[789]+|python3_10+|python3_12+|python3_14+)
+		python2_7|python3_[56789]|python3_1[01234]|jython2_7|python2+|python3+|python3_[789]+|python3_1[01234]+)
 			return 0
 			;;
 		pypy1_[89]|pypy2_0|python2_[56]|python3_[1234])
@@ -159,41 +159,13 @@ _python_set_impls() {
 		# trigger validity checks
 		_python_impl_supported "${i}" || continue
 		case $i in
-			# Below, bump any older python3_5 or 3_6 deps to python3+.
-			# When adding new '+' entries, also update line 83 ^^
-			# Also let python3_8 be treated as python3+ when explicitly set.
-
-			python3_5|python3_6|python3_7|python3_8|python3+|python3_7+)
-				supp['python3_7']=1
-				supp['python3_8']=1
-				supp['python3_9']=1
-				supp['python3_10']=1
+			# Map legacy Python 3.5-3.11 and rolling python3+ / 3_7+..3_12+ specs
+			# onto the supported Python 3.12+ implementations.
+			python3_5|python3_6|python3_7|python3_8|python3_9|python3_10|python3_11|python3+|python3_7+|python3_8+|python3_9+|python3_10+|python3_11+|python3_12+)
 				supp['python3_12']=1
 				supp['python3_14']=1
 				;;
-			python3_8+)
-				supp['python3_8']=1
-				supp['python3_9']=1
-				supp['python3_10']=1
-				supp['python3_12']=1
-				supp['python3_14']=1
-				;;
-			python3_9+)
-				supp['python3_9']=1
-				supp['python3_10']=1
-				supp['python3_12']=1
-				supp['python3_14']=1
-				;;
-			python3_10+)
-				supp['python3_10']=1
-				supp['python3_12']=1
-				supp['python3_14']=1
-				;;
-			python3_12+)
-				supp['python3_12']=1
-				supp['python3_14']=1
-				;;
-			python3_14+)
+			python3_13|python3_13+|python3_14+)
 				supp['python3_14']=1
 				;;
 
@@ -202,10 +174,6 @@ _python_set_impls() {
 
 			python2+)
 				supp['python2_7']=1
-				supp['python3_7']=1
-				supp['python3_8']=1
-				supp['python3_9']=1
-				supp['python3_10']=1
 				supp['python3_12']=1
 				supp['python3_14']=1
 				;;

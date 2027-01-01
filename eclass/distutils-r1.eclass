@@ -224,12 +224,12 @@ _distutils_set_globals() {
 		case ${DISTUTILS_USE_PEP517} in
 			flit)
 				bdep+='
-					>=dev-python/flit_core-3.7.1[${PYTHON_USEDEP}]
+					>=dev-python/flit-core-3.7.1[${PYTHON_USEDEP}]
 				'
 				;;
 			flit_scm)
 				bdep+='
-					dev-python/flit_scm[${PYTHON_USEDEP}]
+					dev-python/flit-scm[${PYTHON_USEDEP}]
 				'
 				;;
 			hatchling)
@@ -264,6 +264,11 @@ _distutils_set_globals() {
 			pdm)
 				bdep+='
 					>=dev-python/pdm-pep517-1.0.0[${PYTHON_USEDEP}]
+				'
+				;;
+			pdm-backend)
+				bdep+='
+					dev-python/pdm-backend[${PYTHON_USEDEP}]
 				'
 				;;
 			poetry)
@@ -1017,6 +1022,11 @@ _distutils-r1_print_package_versions() {
 					dev-python/setuptools
 				)
 				;;
+			pdm-backend)
+				packages+=(
+					dev-python/pdm-backend
+				)
+				;;
 			poetry)
 				packages+=(
 					dev-python/poetry-core
@@ -1226,11 +1236,14 @@ _distutils-r1_backend_to_key() {
 		pdm.pep517.api)
 			echo pdm
 			;;
+		pdm.backend)
+			echo pdm-backend
+			;;
 		poetry.core.masonry.api|poetry.masonry.api)
 			echo poetry
 			;;
-		scikit-build-core)
-			echo scikit_build_core.build
+		scikit_build_core.build)
+			echo scikit-build-core
 			;;
 		setuptools.build_meta|setuptools.build_meta:__legacy__)
 			echo setuptools

@@ -4,12 +4,12 @@
 # @ECLASS: font.eclass
 # @MAINTAINER:
 # fonts@gentoo.org
-# @SUPPORTED_EAPIS: 5 6 7
+# @SUPPORTED_EAPIS: 5 6 7 8
 # @BLURB: Eclass to make font installation uniform
 
 case ${EAPI:-0} in
 	[56]) inherit eutils ;;
-	7) ;;
+	7|8) ;;
 	*) die "EAPI ${EAPI} is not supported by font.eclass." ;;
 esac
 

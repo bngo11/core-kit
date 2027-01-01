@@ -8,5 +8,5 @@ LICENSE=MIT BSD-with-disclosure
 RESTRICT=network-sandbox
 SLOT=0
 SRC_URI=https://github.com/junegunn/fzf/archive/v0.77.0.tar.gz -> fzf-0.77.0.tar.gz
-_eclasses_=bash-completion-r1	47a7402d95930413ce25ba8d857339bb	go-module	cb10a443c46556a15ed035d7a99128e8	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	24921b57d6561d87cbef4916a296ada4	xdg-utils	14d00d009167652b1fa363e55effe213
+_eclasses_=bash-completion-r1	69a79f8e32ae338dd3d724beb11cb964	go-module	0303dfeb858bd100de378d4a6ca775d9	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	xdg-utils	91bb690f22373080fa695be019b7ef94
 _md5_=490018144125c80e32740a5d8c3f5501

@@ -7,7 +7,7 @@
 # @AUTHOR:
 # Doug Goldstein <cardoe@gentoo.org>
 # Georgy Yakovlev <gyakovlev@genotoo.org>
-# @SUPPORTED_EAPIS: 7
+# @SUPPORTED_EAPIS: 7 8
 # @BLURB: common functions and variables for cargo builds
 
 if [[ -z ${_CARGO_ECLASS} ]]; then
@@ -20,7 +20,7 @@ case "${EAPI:-0}" in
 	0|1|2|3|4|5|6)
 		die "Unsupported EAPI=${EAPI:-0} (too old) for ${ECLASS}"
 		;;
-	7)
+	7|8)
 		;;
 	*)
 		die "Unsupported EAPI=${EAPI} (unknown) for ${ECLASS}"
@@ -129,7 +129,7 @@ cargo_gen_config() {
 
 	mkdir -p "${ECARGO_HOME}" || die
 
-	cat > "${ECARGO_HOME}/config" <<- _EOF_ || die "Failed to create cargo config"
+	cat > "${ECARGO_HOME}/config.toml" <<- _EOF_ || die "Failed to create cargo config"
 	[source.gentoo]
 	directory = "${ECARGO_VENDOR}"
 
@@ -170,6 +170,7 @@ cargo_src_unpack() {
 
 		local crate
 		for crate in "${crates_dir}"/*.crate; do
+			[[ -e ${crate} ]] || continue
 			_cargo_process_crate "${crate}"
 		done
 
@@ -177,12 +178,13 @@ cargo_src_unpack() {
 
 		local extra
 		for extra in "${WORKDIR}"/funtoo-crates-bundle-"${PN}"/*.tar.xz; do
+				[[ -e ${extra} ]] || continue
 				tar xf "${extra}"
 				local filename=$(basename "${extra}")
 				local unpack_dir="${filename%.tar.xz}"
 
 				pushd "${unpack_dir}" >/dev/null
-				cat funtoo_config.toml | sed "s|%CRATES_DIR%|${crates_dir}|g" >> "${ECARGO_HOME}"/config
+				cat funtoo_config.toml | sed "s|%CRATES_DIR%|${crates_dir}|g" >> "${ECARGO_HOME}"/config.toml
 				popd >/dev/null
 		done
 
@@ -410,7 +412,11 @@ cargo_src_install() {
 	rm -f "${ED}/usr/.crates.toml" || die
 	rm -f "${ED}/usr/.crates2.json" || die
 
-	[ -d "${S}/man" ] && doman "${S}/man" || return 0
+	if [[ -d "${S}/man" ]]; then
+		local manpages=( "${S}"/man/*.[0-9] )
+		[[ -e ${manpages[0]} ]] && doman "${manpages[@]}"
+	fi
+	return 0
 }
 
 # @FUNCTION: cargo_src_test

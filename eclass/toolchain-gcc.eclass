@@ -1023,7 +1023,7 @@ toolchain_gcc_src_configure() {
 		--enable-clocale=gnu
 		--disable-werror
 		$(in_iuse lto && use_enable lto)
-		--with-bugurl="http://bugs.funtoo.org"
+		--with-bugurl="https://gitlab.com/shadow5061607/funtoo"
 		--with-pkgversion="${branding}"
 	)
 	
