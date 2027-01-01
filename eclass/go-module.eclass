@@ -135,10 +135,17 @@ export GOMODCACHE="${WORKDIR}/go-mod"
 # @DESCRIPTION:
 # This function is deprecated.
 go-module_vendor_uris() {
-	local hash import line repo x
+	local hash import line repo x _had_noglob=0
+	[[ -o noglob ]] && _had_noglob=1
+	set -f
 	for line in "${EGO_VENDOR[@]}"; do
-		read -r import hash repo x <<< "${line}"
+		local -a _parts=( ${line} )
+		import=${_parts[0]}
+		hash=${_parts[1]}
+		repo=${_parts[2]}
+		x=${_parts[*]:3}
 		if [[ -n ${x} ]]; then
+			(( _had_noglob )) || set +f
 			eerror "Trailing information in EGO_VENDOR in ${P}.ebuild"
 			eerror "${line}"
 			eerror "Trailing information is: \"${x}\""
@@ -147,6 +154,7 @@ go-module_vendor_uris() {
 		: "${repo:=${import}}"
 		echo "https://${repo}/archive/${hash}.tar.gz -> ${repo//\//-}-${hash}.tar.gz"
 	done
+	(( _had_noglob )) || set +f
 }
 
 # @ECLASS-VARIABLE: _GOMODULE_GOPROXY_BASEURI
@@ -193,16 +201,29 @@ go-module_set_globals() {
 	# used make SRC_URI easier to read
 	local newline=$'\n'
 
+	local _had_noglob=0
+	[[ -o noglob ]] && _had_noglob=1
+	set -f
+
 	# Now parse EGO_SUM
 	for line in "${EGO_SUM[@]}"; do
 		local module version modfile version_modfile kvs x
-		read -r module version_modfile kvs <<< "${line}"
+		local -a _parts=( ${line} )
+		module=${_parts[0]}
+		version_modfile=${_parts[1]}
+		kvs=${_parts[*]:2}
 		# kvs contains the hash and may contain other data from
 		# upstream in the future. We do not currently use any of this data.
 
-		# Split 'v0.3.0/go.mod' into 'v0.3.0' and '/go.mod'
+		# Split 'v0.3.0/go.mod' into 'v0.3.0' and 'go.mod'
 		# It might NOT have the trailing /go.mod
-		IFS=/ read -r version modfile x <<<"${version_modfile}"
+		local _old_ifs=${IFS}
+		IFS=/
+		local -a _vparts=( ${version_modfile} )
+		IFS=${_old_ifs}
+		version=${_vparts[0]}
+		modfile=${_vparts[1]}
+		x=${_vparts[*]:2}
 		# Reject multiple slashes
 		if [[ -n ${x} ]]; then
 			error_in_gosum=1
@@ -248,6 +269,7 @@ go-module_set_globals() {
 			_GOMODULE_GOSUM_REVERSE_MAP["${_distfile}"]="${_reluri}"
 		done
 	done
+	(( _had_noglob )) || set +f
 
 	if [[ ${error_in_gosum} != 0 ]]; then
 		eerror "Trailing information in EGO_SUM in ${P}.ebuild"

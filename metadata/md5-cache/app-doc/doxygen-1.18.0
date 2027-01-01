@@ -1,0 +1,16 @@
+BDEPEND=sys-devel/bison sys-devel/flex || ( dev-lang/python:3.12[xml(+)] dev-lang/python:3.14[xml(+)] ) dev-util/ninja dev-util/cmake
+DEFINED_PHASES=compile configure install prepare setup test
+DEPEND=app-text/ghostscript-gpl dev-libs/spdlog dev-libs/libfmt dev-lang/perl media-libs/libpng:0= virtual/libiconv clang? ( >=sys-devel/clang-10:= ) dot? ( media-gfx/graphviz media-libs/freetype ) doc? ( dev-texlive/texlive-bibtexextra dev-texlive/texlive-fontsextra dev-texlive/texlive-fontutils dev-texlive/texlive-latex dev-texlive/texlive-latexextra dev-texlive/texlive-plaingeneric ) doxysearch? ( dev-libs/xapian:= ) qt5? ( dev-qt/qtgui:5 dev-qt/qtwidgets:5 dev-qt/qtxml:5 ) sqlite? ( dev-db/sqlite:3 ) !!sys-devel/llvm:0
+DESCRIPTION=Documentation system for most programming languages
+EAPI=7
+HOMEPAGE=https://www.doxygen.nl/
+IUSE=clang debug doc dot doxysearch qt5 sqlite test
+KEYWORDS=*
+LICENSE=GPL-2
+RDEPEND=app-text/ghostscript-gpl dev-libs/spdlog dev-libs/libfmt dev-lang/perl media-libs/libpng:0= virtual/libiconv clang? ( >=sys-devel/clang-10:= ) dot? ( media-gfx/graphviz media-libs/freetype ) doc? ( dev-texlive/texlive-bibtexextra dev-texlive/texlive-fontsextra dev-texlive/texlive-fontutils dev-texlive/texlive-latex dev-texlive/texlive-latexextra dev-texlive/texlive-plaingeneric ) doxysearch? ( dev-libs/xapian:= ) qt5? ( dev-qt/qtgui:5 dev-qt/qtwidgets:5 dev-qt/qtxml:5 ) sqlite? ( dev-db/sqlite:3 )
+REQUIRED_USE=test? ( doc )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://doxygen.nl/files/doxygen-1.18.0.src.tar.gz mirror://sourceforge/doxygen/rel-1.18.0/doxygen-1.18.0.src.tar.gz
+_eclasses_=cmake	842e41478578690cb4b035483e89a615	eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	llvm	0732b4c210acfc47ac7d9f3f4d8b5880	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	ninja-utils	3c9ca3fcf7c239db0c2d770ade8609ad	python-any-r1	535228020ecaff41cf3539a63513bf58	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	xdg-utils	91bb690f22373080fa695be019b7ef94
+_md5_=de62bbd3fad1a9d1d1f8a901c4354208

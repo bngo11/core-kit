@@ -10,5 +10,5 @@ RDEPEND=sys-fs/fuse ssl? ( dev-libs/openssl:0= )
 RESTRICT=strip
 SLOT=0
 SRC_URI=https://github.com/rfjakob/gocryptfs/tarball/52462672eec9bb8682d60098aac1bf67911e899f -> gocryptfs-2.7.0-5246267.tar.gz https://direct.funtoo.org/66/f8/62/66f86265ecf2e97ee6003130f2ff21a29c36f35e0065a138154b3f05ec9b72b7a340b9bef3a6886b8d419691247e2794152a1520fddab6585035fcbc02e0139e -> gocryptfs-2.7.0-funtoo-go-bundle-cd95a580aef3decbee9f34bc9334c81977548c4cdf6f749e8db9c4c7351f2947f5a70ec2c40c7ec85af72158ca54994e1efbf07c68be91e351d9b8966e7e4ba7.tar.gz
-_eclasses_=go-module	0303dfeb858bd100de378d4a6ca775d9	xdg-utils	91bb690f22373080fa695be019b7ef94
+_eclasses_=go-module	d23e483b85c0d975726610bb00937d7d	xdg-utils	91bb690f22373080fa695be019b7ef94
 _md5_=5da221d81bfb97f343cc1d38af278e80
