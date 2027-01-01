@@ -6,8 +6,8 @@ inherit cargo
 
 DESCRIPTION="Fuzzy Finder in rust!"
 HOMEPAGE="https://github.com/lotabout/skim"
-SRC_URI="https://github.com/lotabout/skim/tarball/e0620bb1da63a6329f58c38efecae04d3f6acccb -> skim-6.0.1-e0620bb.tar.gz
-https://direct.funtoo.org/88/7e/a4/887ea4545c585d9344adfed40916db518285b4478a433e80016655465538455da537170fc28416153d135456481bf2ec7e7d8ca6fcad4a5e167ee20c52692377 -> skim-6.0.1-funtoo-crates-bundle-980f80795d2f9ec5daed90c0ac8f0bf1cf23ea2299c4f2ee5dd08d3eb2a2ad19c073c59dc59ebd583006e62aa187f29b0411e9fc905be325f079f048005a4a5f.tar.gz"
+SRC_URI="https://github.com/lotabout/skim/tarball/7d4e2e129626684a5e8da0b827f4438198372f14 -> skim-6.1.0-7d4e2e1.tar.gz
+https://direct.funtoo.org/58/9f/d5/589fd56e23ab05c246e282aab95146307090016e34ee1ebf9151c06be73ef5c5e8de760c77e66107127c054432160d46e069cee4ba9b868bd5d00575768adc7f -> skim-6.1.0-funtoo-crates-bundle-3224ab9351330d73a7f3b1292f7421a90f9eb27e246c2fc2cc429d48a8f4934a670bf7a782a383cecf0425d8793c3e1913ce123e66a2f8d49d03a6d7cbaa8b6f.tar.gz"
 
 LICENSE="Apache-2.0 MIT MPL-2.0 Unlicense"
 SLOT="0"
