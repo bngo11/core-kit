@@ -1,0 +1,24 @@
+usbredir:
+  defaults:
+    gitlab:
+      user: spice
+      url: https://www.spice-space.org/download
+  packages:
+    - spice:
+        gitlab:
+          project_id: 62
+          dwnld_dir: releases
+    - spice-protocol:
+        gitlab:
+          project_id: 68
+          dwnld_dir: releases
+    - usbredir:
+        cat: sys-apps
+        gitlab:
+          project_id: 72
+          dwnld_dir: usbredir
+    - spice-gtk:
+        gitlab:
+          project_id: 64
+          dwnld_dir: gtk
+        cat: net-misc

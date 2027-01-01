@@ -1,0 +1,13 @@
+BDEPEND=>=app-portage/elt-patches-20170815 || ( >=sys-devel/automake-1.17:1.17 ) >=sys-devel/autoconf-2.71 >=sys-devel/libtool-2.4
+DEFINED_PHASES=configure install postinst prepare
+DEPEND=sys-libs/pam
+DESCRIPTION=PAM Module for two step verification via mobile platform
+EAPI=7
+HOMEPAGE=https://github.com/google/google-authenticator-libpam
+KEYWORDS=*
+LICENSE=Apache-2.0
+RDEPEND=sys-libs/pam
+SLOT=0
+SRC_URI=https://api.github.com/repos/google/google-authenticator-libpam/tarball/refs/tags/1.11 -> google-authenticator-1.11.tar.gz
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	libtool	f143db5a74ccd9ca28c1234deffede96	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	24921b57d6561d87cbef4916a296ada4
+_md5_=f53f9496e68561d844148793b0f6ddc0

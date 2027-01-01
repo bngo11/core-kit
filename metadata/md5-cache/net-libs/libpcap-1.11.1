@@ -1,0 +1,13 @@
+BDEPEND=sys-devel/flex virtual/yacc dbus? ( virtual/pkgconfig ) >=app-portage/elt-patches-20170815 || ( >=sys-devel/automake-1.17:1.17 ) >=sys-devel/autoconf-2.71 >=sys-devel/libtool-2.4
+DEFINED_PHASES=compile configure install prepare
+DEPEND=bluetooth? ( net-wireless/bluez:= ) dbus? ( sys-apps/dbus ) netlink? ( dev-libs/libnl:3 ) remote? ( virtual/libcrypt:= ) rdma? ( sys-cluster/rdma-core ) usb? ( virtual/libusb:1 )
+DESCRIPTION=A system-independent library for user-level network packet capture
+EAPI=7
+IUSE=bluetooth dbus netlink rdma remote static-libs usb yydebug
+KEYWORDS=*
+LICENSE=BSD
+RDEPEND=bluetooth? ( net-wireless/bluez:= ) dbus? ( sys-apps/dbus ) netlink? ( dev-libs/libnl:3 ) remote? ( virtual/libcrypt:= ) rdma? ( sys-cluster/rdma-core ) usb? ( virtual/libusb:1 )
+SLOT=0
+SRC_URI=https://github.com/the-tcpdump-group/libpcap/tarball/451a05f77dae2d58be58cadc167adc082ba1490a -> libpcap-1.11.1-451a05f.tar.gz
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	libtool	f143db5a74ccd9ca28c1234deffede96	ltprune	22f9f14d105434e9c400ccac3bbb64ae	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	24921b57d6561d87cbef4916a296ada4
+_md5_=d36a797faa90ebcee60e7f7ee080a81f

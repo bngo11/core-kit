@@ -1,0 +1,22 @@
+grub_rule:
+  generator: gnu-1
+  defaults:
+    compression: gz
+  packages:
+    - grub:
+        cat: sys-boot
+        desc: GNU GRUB boot loader
+        homepage: https://www.gnu.org/software/grub/
+#        version: 2.12
+        patches:
+          - 2.14-revert-image-base.patch
+        src_uri:
+          fonts:
+            - https://ftp.gnu.org/pub/gnu/unifont/unifont-17.0.03/unifont-17.0.03.pcf.gz
+          themes:
+            - https://download.sourceforge.net/dejavu/dejavu-sans-ttf-2.37.zip
+        # this is a bit of a hack to work around a metatools bug:
+        # doit uses jinja2 templates that treat {# ... } as a comment
+        # and it fails to generate the ebuild because it's not a comment.
+        # if we put it here, everything works!
+        len_multibuild_variants: '${#MULTIBUILD_VARIANTS[@]}'

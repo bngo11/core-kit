@@ -1,0 +1,10 @@
+--- a/drivers/hwmon/nct6775-platform.c	2024-02-16 21:35:45.679762754 -0600
++++ b/drivers/hwmon/nct6775-platform.c	2024-02-16 21:34:24.884775235 -0600
+@@ -1103,6 +1103,7 @@
+ 	"PRIME B360M-C",
+ 	"PRIME B360M-D",
+ 	"PRIME B360M-K",
++	"PRIME B450M-A II",
+ 	"PRIME B460-PLUS",
+ 	"PRIME B460I-PLUS",
+ 	"PRIME B460M-A",
