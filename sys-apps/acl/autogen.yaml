@@ -1,0 +1,6 @@
+acl_rule:
+  generator: gnu-1
+  packages:
+    - acl:
+        base_url: https://download.savannah.nongnu.org/releases/acl/
+        compression: xz

@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile configure install prepare
+DESCRIPTION=A somewhat comprehensive collection of Linux man pages
+EAPI=8
+HOMEPAGE=https://www.kernel.org/doc/man-pages/
+KEYWORDS=*
+LICENSE=man-pages GPL-2+ BSD
+PDEPEND=sys-apps/man-pages-posix
+RDEPEND=virtual/man !<sys-apps/keyutils-1.5.9-r4 !<dev-libs/libbsd-0.8.3-r1
+RESTRICT=binchecks
+SLOT=0
+SRC_URI=https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.21.1.tar.xz -> man-pages-6.21.1.tar.xz
+_md5_=6f7399dce79020a8c242e4bb973fc7e5

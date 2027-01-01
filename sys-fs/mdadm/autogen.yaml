@@ -1,0 +1,6 @@
+mdadm_rule:
+  generator: gnu-1
+  packages:
+    - mdadm:
+        base_url: https://www.kernel.org/pub/linux/utils/raid/mdadm/
+        compression: xz

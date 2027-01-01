@@ -1,0 +1,9 @@
+re2c_rule:
+  generator: github-1
+  packages:
+    - re2c:
+        github:
+          user: skvadrik
+          repo: re2c
+          query: releases
+          tarball: re2c-{version}.tar.xz

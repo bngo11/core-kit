@@ -1,0 +1,6 @@
+attr_rule:
+  generator: gnu-1
+  packages:
+    - attr:
+        base_url: https://download.savannah.nongnu.org/releases/attr/
+        compression: xz

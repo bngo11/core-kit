@@ -1,0 +1,8 @@
+whois_rule:
+  generator: github-1
+  packages:
+    - whois:
+        github:
+          user: rfc1036
+          repo: whois
+          query: tags

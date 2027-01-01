@@ -11,5 +11,5 @@ RDEPEND=app-arch/cpio >=app-shells/bash-4.0:0 sys-apps/coreutils[xattr(-)] >=sys
 RESTRICT=test
 SLOT=0
 SRC_URI=https://github.com/dracutdevs/dracut/archive/049.tar.gz -> dracut-049.tar.gz
-_eclasses_=bash-completion-r1	69a79f8e32ae338dd3d724beb11cb964	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	linux-info	c90a203b1c14cfa77bd3e37a0e96c955	multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	71fd8d2065d102753fb9e4d20eaf3e9f	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_eclasses_=bash-completion-r1	69a79f8e32ae338dd3d724beb11cb964	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	linux-info	c90a203b1c14cfa77bd3e37a0e96c955	multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=50caa4b9a2357f620c259c2d9de9ff53

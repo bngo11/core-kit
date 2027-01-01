@@ -10,5 +10,5 @@ LICENSE=LGPL-2.1
 RDEPEND=>=dev-libs/gmp-5.1.3-r1:=[-mgorny(-)]
 SLOT=0/23
 SRC_URI=https://libisl.sourceforge.io/isl-0.25.tar.xz
-_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	libtool	f143db5a74ccd9ca28c1234deffede96	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multilib-build	f7a282df4f623e2f9ff89afcd451b74c	multilib-minimal	1c674e70d4a5a3380497c53c3f9184c6	preserve-libs	ef207dc62baddfddfd39a164d9797648	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	libtool	5d35e1ee93a7edfd2052fe07b8771b95	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multilib-build	f7a282df4f623e2f9ff89afcd451b74c	multilib-minimal	1c674e70d4a5a3380497c53c3f9184c6	preserve-libs	ef207dc62baddfddfd39a164d9797648	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=db2fc0c1005a923c69d63e10d60ba83c

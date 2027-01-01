@@ -1,0 +1,9 @@
+check_rule:
+  generator: github-1
+  packages:
+    - check:
+        github:
+          user: libcheck
+          repo: check
+          query: releases
+          tarball: check-{version}.tar.gz

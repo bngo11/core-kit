@@ -1,0 +1,9 @@
+ccache_rule:
+  generator: github-1
+  packages:
+    - ccache:
+        github:
+          user: ccache
+          repo: ccache
+          query: releases
+          tarball: ccache-{version}.tar.xz

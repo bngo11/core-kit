@@ -1,0 +1,9 @@
+efibootmgr_rule:
+  generator: github-1
+  packages:
+    - efibootmgr:
+        github:
+          user: rhboot
+          repo: efibootmgr
+          query: releases
+          tarball: efibootmgr-{version}.tar.bz2

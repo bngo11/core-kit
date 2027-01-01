@@ -1,0 +1,14 @@
+BDEPEND=>=dev-lang/perl-5 virtual/pkgconfig nls? ( sys-devel/gettext )
+DEFINED_PHASES=compile configure install prepare
+DEPEND=iconv? ( virtual/libiconv ) idn? ( net-dns/libidn2:= ) nls? ( virtual/libintl )
+DESCRIPTION=Improved Whois Client
+EAPI=8
+HOMEPAGE=https://github.com/rfc1036/whois
+IUSE=iconv idn nls
+KEYWORDS=*
+LICENSE=GPL-2
+RDEPEND=iconv? ( virtual/libiconv ) idn? ( net-dns/libidn2:= ) nls? ( virtual/libintl )
+SLOT=0
+SRC_URI=https://github.com/rfc1036/whois/tarball/1024386831c8ee4e0ae24026fa932771bf369fe9 -> whois-5.6.6-1024386.tar.gz
+_eclasses_=bash-completion-r1	69a79f8e32ae338dd3d724beb11cb964	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=2618b15621a60402905e4f02012dac0e

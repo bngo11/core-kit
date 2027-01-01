@@ -1,0 +1,12 @@
+BDEPEND=nls? ( sys-devel/gettext ) >=app-portage/elt-patches-20170815
+DEFINED_PHASES=configure install prepare
+DESCRIPTION=Extended attributes tools
+EAPI=8
+HOMEPAGE=https://savannah.nongnu.org/projects/attr
+IUSE=debug nls static-libs +split-usr
+KEYWORDS=*
+LICENSE=LGPL-2.1+
+SLOT=0
+SRC_URI=https://download.savannah.nongnu.org/releases/attr/attr-2.6.0.tar.xz -> attr-2.6.0.tar.xz
+_eclasses_=libtool	5d35e1ee93a7edfd2052fe07b8771b95	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	usr-ldscript	9d008c8ba701cdd77701895450a47cdf
+_md5_=c7efb9ab88da3b9b4981232a012057ba

@@ -1,0 +1,10 @@
+DEFINED_PHASES=-
+DESCRIPTION=GNU Autoconf Macro Archive
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/autoconf-archive/
+KEYWORDS=*
+LICENSE=GPL-3
+RDEPEND=!=gnome-base/gnome-common-3.14.0-r0 !>=gnome-base/gnome-common-3.14.0-r1[-autoconf-archive(+)]
+SLOT=0
+SRC_URI=https://ftp.gnu.org/gnu/autoconf-archive/autoconf-archive-2026.12.26.tar.xz -> autoconf-archive-2026.12.26.tar.xz
+_md5_=fbade081aa28e78b36f9a83e65f96ef8

@@ -1,0 +1,15 @@
+BDEPEND=>=sys-devel/libtool-2.2.6b nls? ( sys-devel/gettext ) test? ( dev-util/dejagnu )
+DEFINED_PHASES=configure install
+DEPEND=>=sys-libs/ncurses-5.7-r7:= apparmor? ( sys-libs/libapparmor ) nls? ( virtual/libintl ) selinux? ( sys-libs/libselinux )
+DESCRIPTION=A set of tools that use the proc filesystem
+EAPI=8
+HOMEPAGE=http://psmisc.sourceforge.net/ https://gitlab.com/psmisc/psmisc
+IUSE=apparmor nls selinux test X
+KEYWORDS=*
+LICENSE=GPL-2+
+RDEPEND=>=sys-libs/ncurses-5.7-r7:= apparmor? ( sys-libs/libapparmor ) nls? ( virtual/libintl ) selinux? ( sys-libs/libselinux )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/psmisc/psmisc-23.7.tar.xz -> psmisc-23.7.tar.xz
+_eclasses_=multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=d9d82fdfc08118c216c77461400aa20a

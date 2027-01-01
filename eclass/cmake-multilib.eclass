@@ -23,7 +23,11 @@
 # @DESCRIPTION:
 # Default is "cmake-utils" for compatibility. Specify "cmake" for ebuilds
 # that ported from cmake-utils.eclass to cmake.eclass already.
-: ${CMAKE_ECLASS:=cmake-utils}
+if [[ ${EAPI} == 8 ]]; then
+	: ${CMAKE_ECLASS:=cmake}
+else
+	: ${CMAKE_ECLASS:=cmake-utils}
+fi
 
 case ${EAPI:-0} in
 	[678]) ;;

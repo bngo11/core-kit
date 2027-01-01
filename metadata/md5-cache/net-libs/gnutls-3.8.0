@@ -12,5 +12,5 @@ REQUIRED_USE=test-full? ( cxx dane doc examples idn nls openssl pkcs11 seccomp t
 RESTRICT=!test? ( test )
 SLOT=0/30
 SRC_URI=mirror://gnupg/gnutls/v3.8/gnutls-3.8.0.tar.xz
-_eclasses_=libtool	f143db5a74ccd9ca28c1234deffede96	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_eclasses_=libtool	5d35e1ee93a7edfd2052fe07b8771b95	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=31c6ec0149b6ff6dd5627d1fcf6caf45

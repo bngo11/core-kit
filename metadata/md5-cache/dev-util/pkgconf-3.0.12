@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure install test
+DESCRIPTION=pkg-config compatible replacement with no dependencies other than C99
+EAPI=8
+HOMEPAGE=https://github.com/pkgconf/pkgconf
+IUSE=+native-symlinks
+KEYWORDS=*
+LICENSE=ISC
+RDEPEND=!dev-util/pkgconfig
+SLOT=0/8
+SRC_URI=https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.12.tar.xz -> pkgconf-3.0.12.tar.xz
+_md5_=aa4ccca1273172166fa49b9ce08cc21b

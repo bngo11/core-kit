@@ -1,0 +1,5 @@
+libunistring_rule:
+  generator: gnu-1
+  packages:
+    - libunistring:
+        compression: xz

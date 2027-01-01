@@ -2,7 +2,7 @@ BDEPEND=>=dev-util/b2-5.0.1
 DEFINED_PHASES=compile configure install postinst preinst setup
 DEPEND=bzip2? ( app-arch/bzip2:= ) icu? ( >=dev-libs/icu-3.6:= ) !icu? ( virtual/libiconv ) lzma? ( app-arch/xz-utils:= ) mpi? ( >=virtual/mpi-2.0-r4[cxx,threads] ) python? ( python_targets_python3_14? ( dev-lang/python:3.14 ) python_targets_python3_12? ( dev-lang/python:3.12 ) >=dev-lang/python-exec-2:=[python_targets_python3_14(-)?,python_targets_python3_12(-)?,-python_single_target_python3_14(-),-python_single_target_python3_12(-)] numpy? ( dev-python/numpy[python_targets_python3_14(-)?,python_targets_python3_12(-)?,-python_single_target_python3_14(-),-python_single_target_python3_12(-)] ) ) zlib? ( sys-libs/zlib:= ) zstd? ( app-arch/zstd:= )
 DESCRIPTION=Boost Libraries for C++
-EAPI=7
+EAPI=8
 HOMEPAGE=https://www.boost.org/
 IUSE=bzip2 +context debug doc icu lzma +nls mpi numpy python +stacktrace tools zlib zstd python_targets_python3_14 python_targets_python3_12
 KEYWORDS=*
@@ -12,5 +12,5 @@ REQUIRED_USE=python? ( || ( python_targets_python3_14 python_targets_python3_12 
 RESTRICT=test
 SLOT=0/1.87.0
 SRC_URI=https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.bz2
-_eclasses_=eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	python-r1	e186fb90f2840e77f52d16994e218c4f	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
-_md5_=c54cb3580be55ef267608e9a2a83b0cd
+_eclasses_=eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	python-r1	e186fb90f2840e77f52d16994e218c4f	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=563e6f84c3da7e391806c34e668ee26e

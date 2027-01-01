@@ -1,0 +1,5 @@
+mtools_rule:
+  generator: gnu-1
+  packages:
+    - mtools:
+        compression: bz2

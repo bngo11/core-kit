@@ -1,0 +1,9 @@
+popt_rule:
+  generator: github-1
+  packages:
+    - popt:
+        github:
+          user: rpm-software-management
+          repo: popt
+          query: tags
+          select: '^popt-\d+\.\d+-release$'

@@ -1,0 +1,12 @@
+DEFINED_PHASES=configure install setup
+DEPEND=sys-apps/texinfo virtual/pkgconfig
+DESCRIPTION=A unit test framework for C
+EAPI=8
+HOMEPAGE=https://libcheck.github.io/check/
+IUSE=static-libs test
+KEYWORDS=*
+LICENSE=LGPL-2.1+
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/libcheck/check/releases/download/0.15.2/check-0.15.2.tar.gz -> check-0.15.2.tar.gz
+_md5_=29907ae5f92abc05dedb224d5ef36e7b

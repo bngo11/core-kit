@@ -10,5 +10,5 @@ LICENSE=LGPL-2.1
 RDEPEND=>=dev-libs/glib-2.56.0:2 virtual/libudev virtual/udev sys-auth/polkit[introspection] systemd? ( sys-apps/systemd ) doc? ( app-text/asciidoc )
 SLOT=0
 SRC_URI=https://gitlab.freedesktop.org/bolt/bolt/-/archive/0.9.11/bolt-0.9.11.tar.bz2 -> bolt-0.9.11.tar.bz2
-_eclasses_=eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	linux-info	c90a203b1c14cfa77bd3e37a0e96c955	meson	925fd6f21efd1561d852f29944a6ca39	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	ninja-utils	3c9ca3fcf7c239db0c2d770ade8609ad	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	systemd	71fd8d2065d102753fb9e4d20eaf3e9f	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_eclasses_=eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	linux-info	c90a203b1c14cfa77bd3e37a0e96c955	meson	925fd6f21efd1561d852f29944a6ca39	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	ninja-utils	3c9ca3fcf7c239db0c2d770ade8609ad	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=d4911f624d88dbe04970e13e7296e1ac

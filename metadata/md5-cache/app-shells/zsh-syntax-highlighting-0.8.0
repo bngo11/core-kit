@@ -7,5 +7,5 @@ LICENSE=BSD
 RDEPEND=app-shells/zsh
 SLOT=0
 SRC_URI=https://api.github.com/repos/zsh-users/zsh-syntax-highlighting/tarball/refs/tags/0.8.0 -> zsh-syntax-highlighting-0.8.0.tar.gz
-_eclasses_=readme.gentoo-r1	22ae82e140bdd95d17a34fd5fd733190
+_eclasses_=readme.gentoo-r1	fc9bc1065abc34718ccb1da590da11bb
 _md5_=ecb56a4021b13dfeffe1364fe2027b38

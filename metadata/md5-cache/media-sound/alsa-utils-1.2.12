@@ -10,5 +10,5 @@ LICENSE=GPL-2
 RDEPEND=>=media-libs/alsa-lib-1.2.12 libsamplerate? ( media-libs/libsamplerate ) ncurses? ( >=sys-libs/ncurses-5.7-r7:0= ) bat? ( sci-libs/fftw:= ) selinux? ( sec-policy/selinux-alsa )
 SLOT=0.9
 SRC_URI=https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.12.tar.bz2 -> alsa-utils-1.2.12.tar.bz2
-_eclasses_=multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	71fd8d2065d102753fb9e4d20eaf3e9f	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	udev	7752f306eec7b286d00bdb47b763e7ac
+_eclasses_=multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	udev	081500e1dbed056c17b4e8dfdbadbf19
 _md5_=2a2c37fb4360f9ca2190a54655f2911d

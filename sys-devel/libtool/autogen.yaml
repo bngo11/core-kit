@@ -1,0 +1,5 @@
+libtool_rule:
+  generator: gnu-1
+  packages:
+    - libtool:
+        compression: xz

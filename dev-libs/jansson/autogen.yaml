@@ -1,0 +1,9 @@
+jansson_rule:
+  generator: github-1
+  packages:
+    - jansson:
+        github:
+          user: akheron
+          repo: jansson
+          query: releases
+          tarball: jansson-{version}.tar.bz2

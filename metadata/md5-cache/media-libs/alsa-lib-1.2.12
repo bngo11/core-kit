@@ -11,5 +11,5 @@ RDEPEND=python? ( python_single_target_python3_14? ( dev-lang/python:3.14 >=dev-
 REQUIRED_USE=python? ( ^^ ( python_single_target_python3_14 python_single_target_python3_12 ) )
 SLOT=0
 SRC_URI=https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2 -> alsa-lib-1.2.12.tar.bz2
-_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	libtool	f143db5a74ccd9ca28c1234deffede96	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	python-single-r1	18a22ad2d87e0cec36d9596af008560e	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	libtool	5d35e1ee93a7edfd2052fe07b8771b95	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	python-single-r1	18a22ad2d87e0cec36d9596af008560e	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
 _md5_=6d1bebaba1d827324dce86b6b5718b0e

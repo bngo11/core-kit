@@ -1,0 +1,6 @@
+pkgconf_rule:
+  generator: gnu-1
+  packages:
+    - pkgconf:
+        base_url: https://distfiles.ariadne.space/pkgconf/
+        compression: xz

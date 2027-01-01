@@ -1,0 +1,14 @@
+BDEPEND=nls? ( >=sys-devel/gettext-0.19.8 ) >=app-portage/elt-patches-20170815 || ( >=sys-devel/automake-1.17:1.17 ) >=sys-devel/autoconf-2.71 >=sys-devel/libtool-2.4
+DEFINED_PHASES=configure install prepare
+DEPEND=nls? ( >=virtual/libintl-0-r1 )
+DESCRIPTION=Parse Options - Command line parser
+EAPI=8
+HOMEPAGE=https://github.com/rpm-software-management/popt
+IUSE=nls static-libs
+KEYWORDS=*
+LICENSE=MIT
+RDEPEND=nls? ( >=virtual/libintl-0-r1 )
+SLOT=0
+SRC_URI=https://github.com/rpm-software-management/popt/tarball/916e61045d268f7e37ade5ec047eb77e8299e6ad -> popt-1.19-916e610.tar.gz
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	libtool	5d35e1ee93a7edfd2052fe07b8771b95	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=69d3631b2ddd0cdd7a03a3c00ec983fd

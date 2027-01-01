@@ -11,5 +11,5 @@ RDEPEND=elogind? ( sys-auth/elogind ) ncurses? ( >=sys-libs/ncurses-5.7-r7:= ) s
 RESTRICT=!test? ( test )
 SLOT=0/8
 SRC_URI=mirror://sourceforge/procps-ng/procps-ng-3.3.17.tar.xz
-_eclasses_=eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multilib-build	f7a282df4f623e2f9ff89afcd451b74c	multilib-minimal	1c674e70d4a5a3380497c53c3f9184c6	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	usr-ldscript	f3ef271d469f94c54d8bef9cb502c334
+_eclasses_=eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	multibuild	1265b030aac34ef54c0229d934bba638	multilib	d410501a125f99ffb560b0c523cd3d1e	multilib-build	f7a282df4f623e2f9ff89afcd451b74c	multilib-minimal	1c674e70d4a5a3380497c53c3f9184c6	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	usr-ldscript	9d008c8ba701cdd77701895450a47cdf
 _md5_=2dd0752384136631292cb07ca497f24f

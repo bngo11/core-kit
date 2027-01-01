@@ -1,0 +1,5 @@
+gperf_rule:
+  generator: gnu-1
+  packages:
+    - gperf:
+        compression: gz

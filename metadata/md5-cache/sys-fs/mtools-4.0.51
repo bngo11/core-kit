@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=virtual/libiconv gui? ( x11-libs/libICE x11-libs/libXau x11-libs/libSM x11-libs/libX11 x11-libs/libXt )
+DESCRIPTION=Utilities to access MS-DOS disks from Unix without mounting them
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/mtools/
+IUSE=gui
+KEYWORDS=*
+LICENSE=GPL-3
+RDEPEND=virtual/libiconv gui? ( x11-libs/libICE x11-libs/libXau x11-libs/libSM x11-libs/libX11 x11-libs/libXt )
+SLOT=0
+SRC_URI=https://ftp.gnu.org/gnu/mtools/mtools-4.0.51.tar.bz2 -> mtools-4.0.51.tar.bz2
+_eclasses_=eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=5e2d756492d130ed00b07b511f46d523

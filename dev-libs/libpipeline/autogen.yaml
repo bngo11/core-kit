@@ -1,0 +1,6 @@
+libpipeline_rule:
+  generator: gnu-1
+  packages:
+    - libpipeline:
+        base_url: https://download.savannah.nongnu.org/releases/libpipeline/
+        compression: gz

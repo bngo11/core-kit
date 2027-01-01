@@ -1,0 +1,9 @@
+rpcsvc_proto_rule:
+  generator: github-1
+  packages:
+    - rpcsvc-proto:
+        github:
+          user: thkukuk
+          repo: rpcsvc-proto
+          query: releases
+          tarball: rpcsvc-proto-{version}.tar.xz

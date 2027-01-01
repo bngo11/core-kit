@@ -1,0 +1,5 @@
+autoconf_archive_rule:
+  generator: gnu-1
+  packages:
+    - autoconf-archive:
+        compression: xz

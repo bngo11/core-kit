@@ -1,0 +1,9 @@
+fuse_common_rule:
+  generator: github-1
+  packages:
+    - fuse-common:
+        github:
+          user: libfuse
+          repo: libfuse
+          query: releases
+          tarball: fuse-{version}.tar.gz

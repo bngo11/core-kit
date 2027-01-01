@@ -1,6 +1,6 @@
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=7
+EAPI=8
 
 PYTHON_COMPAT=( python3+ )
 # NEED_BOOTSTRAP is for developers to quickly generate a tarball

@@ -1,0 +1,8 @@
+argon2_rule:
+  generator: github-1
+  packages:
+    - argon2:
+        github:
+          user: P-H-C
+          repo: phc-winner-argon2
+          query: releases

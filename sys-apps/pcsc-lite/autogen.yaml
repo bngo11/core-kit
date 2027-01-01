@@ -1,0 +1,6 @@
+pcsc_lite_rule:
+  generator: gnu-1
+  packages:
+    - pcsc-lite:
+        base_url: https://pcsclite.apdu.fr/files/
+        compression: xz

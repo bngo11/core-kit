@@ -1,0 +1,9 @@
+libnsl_rule:
+  generator: github-1
+  packages:
+    - libnsl:
+        github:
+          user: thkukuk
+          repo: libnsl
+          query: releases
+          tarball: libnsl-{version}.tar.xz

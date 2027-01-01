@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig virtual/pkgconfig virtual/pkgconfig
+DEFINED_PHASES=compile install postinst
+DEPEND=udev? ( virtual/libudev:= )
+DESCRIPTION=Tool for running RAID systems - replacement for the raidtools
+EAPI=8
+HOMEPAGE=https://github.com/md-raid-utilities/mdadm https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/
+IUSE=static systemd +udev
+KEYWORDS=*
+LICENSE=GPL-2
+RDEPEND=udev? ( virtual/libudev:= ) >=sys-apps/util-linux-2.16
+REQUIRED_USE=static? ( !udev )
+RESTRICT=test
+SLOT=0
+SRC_URI=https://www.kernel.org/pub/linux/utils/raid/mdadm/mdadm-4.4.tar.xz -> mdadm-4.4.tar.xz
+_eclasses_=eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	udev	081500e1dbed056c17b4e8dfdbadbf19
+_md5_=451046fdd3d8e000b619b3ac1b1513ea

@@ -1,0 +1,9 @@
+libffi_rule:
+  generator: github-1
+  packages:
+    - libffi:
+        github:
+          user: libffi
+          repo: libffi
+          query: releases
+          tarball: libffi-{version}.tar.gz

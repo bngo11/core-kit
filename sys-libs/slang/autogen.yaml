@@ -1,0 +1,6 @@
+slang_rule:
+  generator: gnu-1
+  packages:
+    - slang:
+        base_url: https://www.jedsoft.org/releases/slang/
+        compression: bz2
