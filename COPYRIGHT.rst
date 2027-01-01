@@ -1,7 +1,7 @@
 Licensing
 =========
 
-This file documents the licensing information for core-kit next.
+This file documents the licensing information for core-kit q1_2027.
 
 The contents of this kit are free software; you can redistribute and/or modify
 it under the the terms of GNU General Public License version 2 as published by
