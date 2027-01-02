@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>ceamac@gentoo.org</email>
+		<name>Viorel Munteanu</name>
+	</maintainer>
+	<longdescription>
+		Oracle VM VirtualBox is a family of powerful x86 virtualization products
+		for enterprise as well as home use (precompiled binary distribution).
+	</longdescription>
+	<use>
+		<flag name="additions">Install Guest System Tools ISO</flag>
+		<flag name="headless">Install without any graphic frontend</flag>
+		<flag name="rdesktop-vrdp">Install the VRDP-enabled rdesktop client</flag>
+		<flag name="sdk">Install the VirtualBox Software Development Kit</flag>
+		<flag name="vboxwebsrv">Install the VirtualBox webservice</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">VirtualBox/virtualbox</remote-id>
+	</upstream>
+</pkgmetadata>

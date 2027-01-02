@@ -1,9 +1,0 @@
-type = internal
-depends-on: dbus
-depends-on: gnome-session-dbus@$1
-depends-on: gnome-shell@$1
-depends-on: gnome-settings-daemon
-depends-on: gnome-session-monitor
-depends-on: gnome-session-init@$1
-waits-for: pipewire-pulse
-waits-for: wireplumber

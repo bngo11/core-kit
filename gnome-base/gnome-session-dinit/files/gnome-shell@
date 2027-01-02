@@ -1,4 +1,0 @@
-type = process
-command = /usr/libexec/dinit/gnome-shell-wrapper $1
-depends-on: dbus
-depends-on: gnome-session-dbus@$1

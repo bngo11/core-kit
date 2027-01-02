@@ -1,4 +1,0 @@
-type = scripted
-command = /usr/libexec/gnome-session-ctl --signal-init
-depends-on: dbus
-depends-on: gnome-shell@$1

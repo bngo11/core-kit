@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>pacho@gentoo.org</email>
+		<name>Pacho Ramos</name>
+	</maintainer>
+	<use>
+		<flag name="pylint">Run pylint checks during testing</flag>
+		<flag name="tests">Build and enable the test suite</flag>
+	</use>
+	<upstream>
+		<remote-id type="freedesktop-gitlab">upower/power-profiles-daemon</remote-id>
+	</upstream>
+</pkgmetadata>

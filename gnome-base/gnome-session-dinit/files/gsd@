@@ -1,4 +1,0 @@
-type = process
-command = /usr/libexec/gsd-$1
-smooth-recovery = true
-depends-on: dbus
