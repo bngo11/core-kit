@@ -1,0 +1,3 @@
+type = process
+command = /usr/libexec/gnome-session-service-wrapper --session=$1
+depends-on: dbus

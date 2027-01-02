@@ -1,0 +1,10 @@
+--- a/data/gdm.conf-custom.in	2026-09-30 13:18:08.006944758 -0500
++++ b/data/gdm.conf-custom.in	2026-09-30 13:18:43.489778624 -0500
+@@ -1,6 +1,7 @@
+ # GDM configuration storage
+ 
+ [daemon]
++KillInitClients=true
+ 
+ [security]
+ 

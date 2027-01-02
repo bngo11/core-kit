@@ -1,0 +1,8 @@
+type = process
+command = /usr/sbin/gdm
+smooth-recovery = true
+depends-on: login.target
+depends-on: dbus
+depends-ms: elogind
+depends-ms: openrc-settingsd
+depends-ms: turnstiled

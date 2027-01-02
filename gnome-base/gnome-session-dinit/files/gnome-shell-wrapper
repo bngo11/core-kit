@@ -1,0 +1,10 @@
+#!/bin/sh
+# Launch gnome-shell in Wayland mode (with --mode=gdm for gnome-login greeter)
+
+session="${1:-gnome}"
+
+if [ "${session}" = "gnome-login" ]; then
+	exec /usr/bin/gnome-shell --wayland --mode=gdm
+else
+	exec /usr/bin/gnome-shell --wayland
+fi

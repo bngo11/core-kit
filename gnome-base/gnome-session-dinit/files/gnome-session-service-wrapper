@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run gnome-session-service and tear down the user dinit session when it exits.
+
+/usr/libexec/gnome-session-service "$@"
+rc=$?
+/usr/libexec/gnome-session-ctl --shutdown
+exit ${rc}

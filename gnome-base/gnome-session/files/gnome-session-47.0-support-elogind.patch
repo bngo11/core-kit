@@ -1,0 +1,181 @@
+--- a/meson.build	2024-02-22 19:27:45.105774638 -0600
++++ b/meson.build	2024-02-22 20:13:29.968820635 -0600
+@@ -105,16 +105,28 @@
+ 
+ session_bin_deps += dependency('gio-unix-2.0', version: glib_req_version)
+ 
++enable_elogind = get_option('elogind')
++enable_systemd = get_option('systemd')
++
+ # Check for systemd
+-systemd_userunitdir = get_option('systemduserunitdir')
+-if systemd_userunitdir == ''
+-  systemd_dep = dependency('systemd', version: '>= 242', required: true)
+-  systemd_userunitdir = systemd_dep.get_variable(pkgconfig: 'systemduserunitdir',
+-                                                 pkgconfig_define: ['prefix', session_prefix])
++if enable_systemd
++  systemd_userunitdir = get_option('systemduserunitdir')
++  if systemd_userunitdir == ''
++    systemd_dep = dependency('systemd', version: '>= 242', required: true)
++    systemd_userunitdir = systemd_dep.get_variable(pkgconfig: 'systemduserunitdir',
++                                                   pkgconfig_define: ['prefix', session_prefix])
++  endif
++
++  libsystemd_dep = dependency('libsystemd', version: '>= 209', required: true)
++  session_bin_deps += libsystemd_dep
+ endif
+ 
+-libsystemd_dep = dependency('libsystemd', version: '>= 209', required: true)
+-session_bin_deps += libsystemd_dep
++# Check for elogind
++if enable_elogind
++  libelogind_dep = dependency('libelogind', version: '>=241', required: false)
++  session_bin_deps += libelogind_dep
++  systemd_userunitdir = ''
++endif
+ 
+ configure_file(
+   output: 'config.h',
+--- a/meson_options.txt	2024-02-22 19:29:25.228107628 -0600
++++ b/meson_options.txt	2024-02-22 20:16:50.102416901 -0600
+@@ -1,5 +1,7 @@
+ option('deprecation_flags', type: 'boolean', value: false, description: 'use *_DISABLE_DEPRECATED flags')
+ option('session_selector', type: 'boolean', value: false, description: 'enable building a custom session selector dialog')
++option('elogind', type: 'boolean', value: true, description: 'Use elogind')
++option('systemd', type: 'boolean', value: true, description: 'Use systemd')
+ option('systemduserunitdir', type: 'string', description: 'Directory for systemd user service files')
+ option('docbook', type: 'boolean', value: true, description: 'build documentation')
+ option('man', type: 'boolean', value: true, description: 'build documentation (requires xmlto)')
+--- a/data/meson.build	2024-09-18 15:53:31.162701175 -0500
++++ b/data/meson.build	2024-09-18 15:55:18.899975906 -0500
+@@ -113,69 +113,71 @@
+ unit_conf = configuration_data()
+ unit_conf.set('libexecdir', session_libexecdir)
+ 
+-systemd_service = ['gnome-session-manager@.service',
+-                    'gnome-session-signal-init.service',
+-                    'gnome-session-restart-dbus.service',
+-                    'gnome-session-monitor.service',
+-                    'gnome-session-failed.service']
+-
+-foreach service: systemd_service
+-  configure_file(
+-    input: service + '.in',
+-    output: service,
+-    install: true,
+-    install_dir: systemd_userunitdir,
+-    configuration: unit_conf
++if enable_systemd
++  systemd_service = ['gnome-session-manager@.service',
++                      'gnome-session-signal-init.service',
++                      'gnome-session-restart-dbus.service',
++                      'gnome-session-monitor.service',
++                      'gnome-session-failed.service']
++
++  foreach service: systemd_service
++    configure_file(
++      input: service + '.in',
++      output: service,
++      install: true,
++      install_dir: systemd_userunitdir,
++      configuration: unit_conf
++    )
++  endforeach
++
++  systemd_target = files('gnome-session-wayland@.target',
++                          'gnome-session-wayland.target',
++                          'gnome-session@.target',
++                          'gnome-session.target',
++                          'gnome-session-pre.target',
++                          'gnome-session-manager.target',
++                          'gnome-session-initialized.target',
++                          'gnome-session-shutdown.target',
++                          'gnome-session-failed.target',
++                          )
++  if have_x11
++    systemd_target += [
++      'gnome-session-x11@.target',
++      'gnome-session-x11.target',
++      'gnome-session-x11-services.target',
++      'gnome-session-x11-services-ready.target',
++    ]
++  endif
++
++  install_data(
++    systemd_target,
++    install_dir: systemd_userunitdir
+   )
+-endforeach
+ 
+-systemd_target = files('gnome-session-wayland@.target',
+-                        'gnome-session-wayland.target',
+-                        'gnome-session@.target',
+-                        'gnome-session.target',
+-                        'gnome-session-pre.target',
+-                        'gnome-session-manager.target',
+-                        'gnome-session-initialized.target',
+-                        'gnome-session-shutdown.target',
+-                        'gnome-session-failed.target',
+-                        )
+-if have_x11
+-  systemd_target += [
+-    'gnome-session-x11@.target',
+-    'gnome-session-x11.target',
+-    'gnome-session-x11-services.target',
+-    'gnome-session-x11-services-ready.target',
+-  ]
+-endif
++  install_data(
++    'gnome-launched-override.scope.conf',
++    rename: 'override.conf',
++    install_dir : join_paths(systemd_userunitdir, 'gnome-launched-.scope.d')
++  )
+ 
+-install_data(
+-  systemd_target,
+-  install_dir: systemd_userunitdir
+-)
+-
+-install_data(
+-  'gnome-launched-override.scope.conf',
+-  rename: 'override.conf',
+-  install_dir : join_paths(systemd_userunitdir, 'gnome-launched-.scope.d')
+-)
+-
+-foreach session, req_components: required_components
+-  wanted_targets = []
+-  foreach component: req_components
+-    wanted_targets += 'Wants=@0@.target'.format(component)
++  foreach session, req_components: required_components
++    wanted_targets = []
++    foreach component: req_components
++      wanted_targets += 'Wants=@0@.target'.format(component)
++    endforeach
++
++    configure_file(
++      input: session + '.session.conf.in',
++      output: session + '.session.conf',
++      configuration: {
++        'requires_component': shell_component[session],
++        'wants_required_components': '\n'.join(wanted_targets),
++      },
++      install_dir: systemd_userunitdir / 'gnome-session@@0@.target.d'.format(
++        session),
++    )
+   endforeach
+-
+-  configure_file(
+-    input: session + '.session.conf.in',
+-    output: session + '.session.conf',
+-    configuration: {
+-      'requires_component': shell_component[session],
+-      'wants_required_components': '\n'.join(wanted_targets),
+-    },
+-    install_dir: systemd_userunitdir / 'gnome-session@@0@.target.d'.format(
+-      session),
+-  )
+-endforeach
++endif
+ 
+ data = files('hardware-compatibility')
+ 

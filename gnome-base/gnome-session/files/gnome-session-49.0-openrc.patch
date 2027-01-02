@@ -1,0 +1,2107 @@
+From 3bfa7016b6ca0e42bec14142c89aa8bf3897f1a0 Mon Sep 17 00:00:00 2001
+From: Swagtoy <me@ow.swag.toys>
+Date: Tue, 23 Sep 2025 18:22:13 -0400
+Subject: [PATCH 1/6] leader-openrc.c, openrc init scripts, etc.
+
+---
+ .gitignore                          |   1 +
+ data/meson.build                    | 166 ++++++++++-----
+ data/openrc/gnome-session           |   8 +
+ data/openrc/gnome-session-tty       |   7 +
+ data/openrc/gnome-session-wayland   |   7 +
+ data/openrc/gnome-settings-daemon   |  26 +++
+ data/openrc/gnome-shell             |   8 +
+ data/openrc/gsd-a11y-settings       |   6 +
+ data/openrc/gsd-color               |   6 +
+ data/openrc/gsd-datetime            |   6 +
+ data/openrc/gsd-housekeeping        |   6 +
+ data/openrc/gsd-keyboard            |   6 +
+ data/openrc/gsd-media-keys          |   6 +
+ data/openrc/gsd-power               |   6 +
+ data/openrc/gsd-print-notifications |   6 +
+ data/openrc/gsd-rfkill              |   6 +
+ data/openrc/gsd-screensaver-proxy   |   6 +
+ data/openrc/gsd-sharing             |   6 +
+ data/openrc/gsd-smartcard           |   6 +
+ data/openrc/gsd-sound               |   6 +
+ data/openrc/gsd-usb-protection      |   6 +
+ data/openrc/gsd-wacom               |   6 +
+ data/openrc/gsd-wwan                |   6 +
+ data/openrc/gsd-xsettings           |   6 +
+ gnome-session/leader-main.c         |   6 +
+ gnome-session/leader-openrc.c       | 305 ++++++++++++++++++++++++++++
+ gnome-session/meson.build           |   2 +-
+ meson.build                         |  36 ++--
+ 28 files changed, 604 insertions(+), 70 deletions(-)
+ create mode 100644 .gitignore
+ create mode 100755 data/openrc/gnome-session
+ create mode 100755 data/openrc/gnome-session-tty
+ create mode 100755 data/openrc/gnome-session-wayland
+ create mode 100755 data/openrc/gnome-settings-daemon
+ create mode 100755 data/openrc/gnome-shell
+ create mode 100755 data/openrc/gsd-a11y-settings
+ create mode 100755 data/openrc/gsd-color
+ create mode 100755 data/openrc/gsd-datetime
+ create mode 100755 data/openrc/gsd-housekeeping
+ create mode 100755 data/openrc/gsd-keyboard
+ create mode 100755 data/openrc/gsd-media-keys
+ create mode 100755 data/openrc/gsd-power
+ create mode 100755 data/openrc/gsd-print-notifications
+ create mode 100755 data/openrc/gsd-rfkill
+ create mode 100755 data/openrc/gsd-screensaver-proxy
+ create mode 100755 data/openrc/gsd-sharing
+ create mode 100755 data/openrc/gsd-smartcard
+ create mode 100755 data/openrc/gsd-sound
+ create mode 100755 data/openrc/gsd-usb-protection
+ create mode 100755 data/openrc/gsd-wacom
+ create mode 100755 data/openrc/gsd-wwan
+ create mode 100755 data/openrc/gsd-xsettings
+ create mode 100644 gnome-session/leader-openrc.c
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 00000000..16d3c4db
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++.cache
+diff --git a/data/meson.build b/data/meson.build
+index 76b15e92..513750bf 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -62,69 +62,125 @@ endif
+ 
+ # Next, let's install the necessary systemd scaffolding
+ 
+-install_data(
+-    'gnome.session.conf',
+-    install_dir: systemd_userunitdir / 'gnome-session@gnome.target.d',
+-)
++if is_variable('systemd_userunitdir')
++  install_data(
++      'gnome.session.conf',
++      install_dir: systemd_userunitdir / 'gnome-session@gnome.target.d',
++  )
+ 
+-systemd_service = [
+-  'gnome-session-manager@.service',
+-  'gnome-session-signal-init.service',
+-  'gnome-session-restart-dbus.service',
+-  'gnome-session-monitor.service',
+-]
++  systemd_service = [
++    'gnome-session-manager@.service',
++    'gnome-session-signal-init.service',
++    'gnome-session-restart-dbus.service',
++    'gnome-session-monitor.service',
++  ]
+ 
+-foreach service: systemd_service
+-  configure_file(
+-    input: service + '.in',
+-    output: service,
+-    install: true,
+-    install_dir: systemd_userunitdir,
+-    configuration: {
+-      'libexecdir': session_libexecdir,
+-    },
+-  )
+-endforeach
++  foreach service: systemd_service
++    configure_file(
++      input: service + '.in',
++      output: service,
++      install: true,
++      install_dir: systemd_userunitdir,
++      configuration: {
++        'libexecdir': session_libexecdir,
++      },
++    )
++  endforeach
+ 
+-systemd_target = [
+-  'gnome-session-wayland@.target',
+-  'gnome-session-wayland.target',
+-  'gnome-session@.target',
+-  'gnome-session.target',
+-  'gnome-session-basic-services.target',
+-  'gnome-session-pre.target',
+-  'gnome-session-manager.target',
+-  'gnome-session-initialized.target',
+-  'gnome-session-shutdown.target',
+-  'gnome-session-x11-services.target',
+-  'gnome-session-x11-services-ready.target',
+-]
+-if have_x11
+-  systemd_target += [
+-    'gnome-session-x11@.target',
+-    'gnome-session-x11.target',
++  systemd_target = [
++    'gnome-session-wayland@.target',
++    'gnome-session-wayland.target',
++    'gnome-session@.target',
++    'gnome-session.target',
++    'gnome-session-basic-services.target',
++    'gnome-session-pre.target',
++    'gnome-session-manager.target',
++    'gnome-session-initialized.target',
++    'gnome-session-shutdown.target',
++    'gnome-session-x11-services.target',
++    'gnome-session-x11-services-ready.target',
+   ]
+-endif
++  if have_x11
++    systemd_target += [
++      'gnome-session-x11@.target',
++      'gnome-session-x11.target',
++    ]
++  endif
+ 
+-install_data(
+-  systemd_target,
+-  install_dir: systemd_userunitdir
+-)
++  install_data(
++    systemd_target,
++    install_dir: systemd_userunitdir
++  )
+ 
+-# Install resource limits that are applied to GNOME-launched apps
++  # Install resource limits that are applied to GNOME-launched apps
+ 
+-install_data(
+-  'app-override.scope.conf',
+-  rename: 'override.conf',
+-  install_dir : join_paths(systemd_userunitdir, 'app-gnome-.scope.d')
+-)
++  install_data(
++    'app-override.scope.conf',
++    rename: 'override.conf',
++    install_dir : join_paths(systemd_userunitdir, 'app-gnome-.scope.d')
++  )
+ 
+-# FIXME: https://github.com/systemd/systemd/issues/37104
+-install_data(
+-  'app-override.scope.conf',
+-  rename: 'override.conf',
+-  install_dir : join_paths(systemd_userunitdir, 'app-flatpak-.scope.d')
+-)
++  # FIXME: https://github.com/systemd/systemd/issues/37104
++  install_data(
++    'app-override.scope.conf',
++    rename: 'override.conf',
++    install_dir : join_paths(systemd_userunitdir, 'app-flatpak-.scope.d')
++  )
++else
++  openrc_target = [
++    'openrc/gnome-session',
++    'openrc/gnome-session-tty',
++    'openrc/gnome-session-wayland',
++    'openrc/gnome-shell',
++    'openrc/gnome-settings-daemon',
++
++    # gnome settings daemon
++    'openrc/gsd-a11y-settings',
++    'openrc/gsd-color',
++    'openrc/gsd-datetime',
++    'openrc/gsd-housekeeping',
++    'openrc/gsd-keyboard',
++    'openrc/gsd-media-keys',
++    'openrc/gsd-power',
++    'openrc/gsd-print-notifications',
++    'openrc/gsd-rfkill',
++    'openrc/gsd-screensaver-proxy',
++    'openrc/gsd-sharing',
++#    'openrc/gsd-smartcard',
++    'openrc/gsd-sound',
++    'openrc/gsd-usb-protection',
++#    'openrc/gsd-wacom',
++#    'openrc/gsd-wwan',
++    'openrc/gsd-xsettings',
++  ]
++  # if have_x11
++  #   openrc_target += [
++  #     'openrc/gnome-session-x11@.target',
++  #     'openrc/gnome-session-x11.target',
++  #   ]
++  # endif
++
++  install_data(
++    openrc_target,
++    install_dir: '/etc/user/init.d'
++  )
++
++  # Install resource limits that are applied to GNOME-launched apps
++
++  # install_data(
++  #   'app-override.scope.conf',
++  #   rename: 'override.conf',
++  #   install_dir : join_paths(systemd_userunitdir, 'app-gnome-.scope.d')
++  # )
++
++  # # FIXME: https://github.com/systemd/systemd/issues/37104
++  # install_data(
++  #   'app-override.scope.conf',
++  #   rename: 'override.conf',
++  #   install_dir : join_paths(systemd_userunitdir, 'app-flatpak-.scope.d')
++  # )
++	
++endif
+ 
+ # Install some other misc. configuration files
+ 
+diff --git a/data/openrc/gnome-session b/data/openrc/gnome-session
+new file mode 100755
+index 00000000..d208e16a
+--- /dev/null
++++ b/data/openrc/gnome-session
+@@ -0,0 +1,8 @@
++#!/sbin/openrc-run
++
++description="GNOME Session (base)"
++
++depend() {
++	need gnome-shell
++	need gnome-settings-daemon
++}
+diff --git a/data/openrc/gnome-session-tty b/data/openrc/gnome-session-tty
+new file mode 100755
+index 00000000..216ef579
+--- /dev/null
++++ b/data/openrc/gnome-session-tty
+@@ -0,0 +1,7 @@
++#!/sbin/openrc-run
++
++description="GNOME Session (wayland)"
++
++depend() {
++	need gnome-session
++}
+diff --git a/data/openrc/gnome-session-wayland b/data/openrc/gnome-session-wayland
+new file mode 100755
+index 00000000..216ef579
+--- /dev/null
++++ b/data/openrc/gnome-session-wayland
+@@ -0,0 +1,7 @@
++#!/sbin/openrc-run
++
++description="GNOME Session (wayland)"
++
++depend() {
++	need gnome-session
++}
+diff --git a/data/openrc/gnome-settings-daemon b/data/openrc/gnome-settings-daemon
+new file mode 100755
+index 00000000..df2fb48a
+--- /dev/null
++++ b/data/openrc/gnome-settings-daemon
+@@ -0,0 +1,26 @@
++#!/sbin/openrc-run
++
++description="GNOME Settings Daemon"
++# command="/usr/bin/gnome-shell"
++# command_args="--wayland"
++#pidfile="/tmp/gnome-shell.pid"
++
++depend() {
++	need gsd-a11y-settings       
++	need gsd-color               
++	need gsd-datetime
++	need gsd-housekeeping        
++	need gsd-keyboard            
++	need gsd-media-keys          
++	need gsd-power               
++	need gsd-print-notifications 
++	need gsd-rfkill        
++	need gsd-screensaver-proxy   
++	need gsd-sharing             
++#	need gsd-smartcard           
++	need gsd-sound               
++	need gsd-usb-protection      
++#	need gsd-wacom               
++#	need gsd-wwan                
++	need gsd-xsettings           
++}
+diff --git a/data/openrc/gnome-shell b/data/openrc/gnome-shell
+new file mode 100755
+index 00000000..ef828451
+--- /dev/null
++++ b/data/openrc/gnome-shell
+@@ -0,0 +1,8 @@
++#!/sbin/openrc-run
++
++description="GNOME Shell"
++XDG_CURRENT_DESKTOP=GNOME
++export XDG_CURRENT_DESKTOP
++command="/usr/bin/gnome-shell"
++command_args="--wayland"
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-a11y-settings b/data/openrc/gsd-a11y-settings
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-a11y-settings
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-color b/data/openrc/gsd-color
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-color
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-datetime b/data/openrc/gsd-datetime
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-datetime
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-housekeeping b/data/openrc/gsd-housekeeping
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-housekeeping
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-keyboard b/data/openrc/gsd-keyboard
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-keyboard
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-media-keys b/data/openrc/gsd-media-keys
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-media-keys
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-power b/data/openrc/gsd-power
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-power
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-print-notifications b/data/openrc/gsd-print-notifications
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-print-notifications
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-rfkill b/data/openrc/gsd-rfkill
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-rfkill
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-screensaver-proxy b/data/openrc/gsd-screensaver-proxy
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-screensaver-proxy
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-sharing b/data/openrc/gsd-sharing
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-sharing
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-smartcard b/data/openrc/gsd-smartcard
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-smartcard
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-sound b/data/openrc/gsd-sound
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-sound
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-usb-protection b/data/openrc/gsd-usb-protection
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-usb-protection
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-wacom b/data/openrc/gsd-wacom
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-wacom
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-wwan b/data/openrc/gsd-wwan
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-wwan
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-xsettings b/data/openrc/gsd-xsettings
+new file mode 100755
+index 00000000..68a1bb99
+--- /dev/null
++++ b/data/openrc/gsd-xsettings
+@@ -0,0 +1,6 @@
++#!/sbin/openrc-run
++
++description="${RC_SVCNAME} daemon"
++command="/usr/libexec/${RC_SVCNAME}"
++command_args=""
++#pidfile="/tmp/gnome-shell.pid"
+diff --git a/gnome-session/leader-main.c b/gnome-session/leader-main.c
+index 091c7754..6b90c76e 100644
+--- a/gnome-session/leader-main.c
++++ b/gnome-session/leader-main.c
+@@ -195,6 +195,12 @@ main (int argc, char **argv)
+         if (!g_getenv ("DBUS_SESSION_BUS_ADDRESS"))
+                 g_error ("No session bus running! Cannot continue");
+ 
++        // HACK: Remove me again soon        
++        if (g_getenv ("XDG_CURRENT_DESKTOP") == NULL) {
++            g_setenv("XDG_CURRENT_DESKTOP", "GNOME", TRUE);
++            gsm_util_setenv ("XDG_CURRENT_DESKTOP", "GNOME");
++        }
++
+         setlocale (LC_ALL, "");
+         bindtextdomain (GETTEXT_PACKAGE, LOCALE_DIR);
+         bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
+diff --git a/gnome-session/leader-openrc.c b/gnome-session/leader-openrc.c
+new file mode 100644
+index 00000000..3c8d9496
+--- /dev/null
++++ b/gnome-session/leader-openrc.c
+@@ -0,0 +1,305 @@
++/* -*- Mode: C; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 8 -*-
++ *
++ * Copyright (C) 2006 Novell, Inc.
++ * Copyright (C) 2008 Red Hat, Inc.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include <config.h>
++
++#include <glib.h>
++#include <glib-unix.h>
++#include <gio/gio.h>
++
++#include "gsm-util.h"
++
++typedef struct {
++        GDBusConnection *session_bus;
++        GMainLoop *loop;
++        int fifo_fd;
++        GDBusProxy *awaiting_shutdown;
++} Leader;
++
++static void
++leader_clear (Leader *ctx)
++{
++        g_clear_object (&ctx->session_bus);
++        g_clear_pointer (&ctx->loop, g_main_loop_unref);
++        g_close (ctx->fifo_fd, NULL);
++        g_clear_object (&ctx->awaiting_shutdown);
++}
++
++G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (Leader, leader_clear);
++
++static gboolean
++systemd_unit_is_active (GDBusConnection  *connection,
++                        const char       *unit,
++                        GError          **error)
++{
++	return FALSE;
++}
++
++static gboolean
++openrc_unit_action (const char       *unit,
++                    const char       *action,
++                    GError          **error)
++{
++	g_autofree char *str = g_strdup_printf("/etc/user/init.d/%s -U %s", unit, action);
++	return g_spawn_command_line_async(str, error);
++}
++
++static gboolean
++openrc_start_unit (const char       *unit,
++                    GError          **error)
++{
++	return openrc_unit_action(unit, "start", error);
++}
++
++static gboolean
++systemd_reset_failed (GDBusConnection  *connection,
++                      GError          **error)
++{
++        g_autoptr(GVariant) reply = NULL;
++        reply = g_dbus_connection_call_sync (connection,
++                                             "org.freedesktop.systemd1",
++                                             "/org/freedesktop/systemd1",
++                                             "org.freedesktop.systemd1.Manager",
++                                             "ResetFailed",
++                                             NULL,
++                                             NULL,
++                                             G_DBUS_CALL_FLAGS_NO_AUTO_START,
++                                             -1, NULL, error);
++        return reply != NULL;
++}
++
++static gboolean
++leader_term_or_int_signal_cb (gpointer data)
++{
++        Leader *ctx = data;
++
++        g_debug ("Session termination requested");
++
++        /* Start a shutdown explicitly. */
++        //systemd_start_unit (ctx->session_bus, "gnome-session-shutdown.target",
++        //                    "replace-irreversibly", NULL);
++
++        if (write (ctx->fifo_fd, "S", 1) < 0) {
++                g_warning ("Failed to signal shutdown to monitor: %m");
++                g_main_loop_quit (ctx->loop);
++        }
++
++        return G_SOURCE_REMOVE;
++}
++
++static void
++graphical_session_pre_state_changed_cb (GDBusProxy  *proxy,
++                                        GVariant    *changed_properties,
++                                        char       **invalidated_properties,
++                                        gpointer     data)
++{
++        Leader *ctx = data;
++        g_autoptr (GVariant) value = NULL;
++        const char *state;
++
++        value = g_variant_lookup_value (changed_properties, "ActiveState", NULL);
++        if (value == NULL)
++                return;
++        g_variant_get (value, "&s", &state);
++
++        if (g_strcmp0 (state, "inactive") == 0) {
++                g_debug ("Session services now inactive, quitting");
++                g_main_loop_quit (ctx->loop);
++        }
++}
++
++static gboolean
++monitor_hangup_cb (int          fd,
++                   GIOCondition condition,
++                   gpointer     user_data)
++{
++        Leader *ctx = user_data;
++        g_autoptr (GVariant) unit = NULL;
++        const char *unit_path = NULL;
++        g_autoptr (GDBusProxy) proxy = NULL;
++        g_autoptr (GVariant) value = NULL;
++        g_autoptr (GError) error = NULL;
++
++        g_debug ("Services have begun stopping, waiting for them to finish stopping");
++
++        unit = g_dbus_connection_call_sync (ctx->session_bus,
++                                            "org.freedesktop.systemd1",
++                                            "/org/freedesktop/systemd1",
++                                            "org.freedesktop.systemd1.Manager",
++                                            "GetUnit",
++                                            g_variant_new ("(s)", "graphical-session-pre.target"),
++                                            G_VARIANT_TYPE ("(o)"),
++                                            G_DBUS_CALL_FLAGS_NONE,
++                                            -1,
++                                            NULL,
++                                            &error);
++        if (!unit) {
++                g_warning ("Could not get unit for graphical-session-pre.target: %s", error->message);
++                g_main_loop_quit (ctx->loop);
++                return G_SOURCE_REMOVE;
++        }
++
++        g_variant_get (unit, "(&o)", &unit_path);
++
++        proxy = g_dbus_proxy_new_sync (ctx->session_bus,
++                                       G_DBUS_PROXY_FLAGS_NONE,
++                                       NULL,
++                                       "org.freedesktop.systemd1",
++                                       unit_path,
++                                       "org.freedesktop.systemd1.Unit",
++                                       NULL,
++                                       &error);
++        if (!proxy) {
++                g_warning ("Could not get proxy for graphical-session-pre.target unit: %s", error->message);
++                g_main_loop_quit (ctx->loop);
++                return G_SOURCE_REMOVE;
++        }
++
++        value = g_dbus_proxy_get_cached_property (proxy, "ActiveState");
++
++        if (value) {
++                const char *state;
++
++                g_variant_get (value, "&s", &state);
++
++                if (g_strcmp0 (state, "inactive") == 0) {
++                        g_debug ("State of graphical-session-pre.target unit already inactive quitting");
++                        g_main_loop_quit (ctx->loop);
++                        return G_SOURCE_REMOVE;
++                }
++                g_debug ("State of graphical-session-pre.target unit is '%s', waiting for it to go inactive", state);
++        } else {
++                g_debug ("State of graphical-session-pre.target unit is unknown, waiting for it to go inactive");
++        }
++
++        g_signal_connect (proxy,
++                          "g-properties-changed",
++                          G_CALLBACK (graphical_session_pre_state_changed_cb),
++                          ctx);
++
++        ctx->awaiting_shutdown = g_steal_pointer (&proxy);
++
++        return G_SOURCE_REMOVE;
++}
++
++/**
++ * This is the session leader, i.e. it is the only process that's not managed
++ * by the systemd user instance. This process is the one executed by GDM, and
++ * it is part of the session scope in the system systemd instance. This process
++ * works in conjunction with a service running within the user's service manager
++ * (i.e. `gnome-session-monitor.service`) to implement the following:
++ *
++ * - When asked to shut down cleanly (i.e. via SIGTERM), the leader needs to
++ *   bring down the session
++ * - The leader needs to quit right after the session shuts down
++ * - If the leader shuts down uncleanly, the session needs to shut down as well.
++ *
++ * This is achieved by opening a named FIFO in a well known location. If this
++ * process receives SIGTERM or SIGINT then it will write a single byte, causing
++ * the monitor service to signal STOPPING=1 to systemd. This triggers a clean
++ * shutdown, solving the first item. To handle unclean shutdowns, we also wait
++ * for EOF/HUP on both sides and quit if that signal is received.
++ *
++ * As an example, a shutdown might look as follows:
++ *
++ * - session-X.scope for user is stopped
++ * - Leader process receives SIGTERM
++ * - Leader sends single byte
++ * - Monitor process receives byte and signals STOPPING=1
++ * - Systemd user instance starts session teardown
++ * - The last job that runs during session teardown is a stop job for the
++ *   monitor process.
++ * - Monitor process quits, closing FD in the process
++ * - Leader process receives HUP and quits
++ * - GDM sees the leader quit and cleans up its state in response.
++ *
++ * The result is that the session is stopped cleanly.
++ */
++int
++main (int argc, char **argv)
++{
++        g_autoptr (GError) error = NULL;
++        g_auto (Leader) ctx = { .fifo_fd = -1 };
++        const char *session_name = NULL;
++        const char *debug_string = NULL;
++        g_autofree char *target = NULL;
++        //g_autofree char *fifo_path = NULL;
++        struct stat statbuf;
++
++        if (argc < 2)
++            g_error ("No session name was specified");
++        session_name = argv[1];
++
++        debug_string = g_getenv ("GNOME_SESSION_DEBUG");
++        if (debug_string != NULL)
++            g_log_set_debug_enabled (atoi (debug_string) == 1);
++
++        //gsm_util_export_user_environment (&error);
++        //if (error)
++        //        g_warning ("Failed to upload environment to systemd: %s", error->message);
++        //g_clear_error (&error);
++
++        ctx.loop = g_main_loop_new (NULL, TRUE);
++
++        ctx.session_bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
++        if (ctx.session_bus == NULL)
++                g_error ("Failed to obtain session bus: %s", error->message);
++
++        /* We don't escape the name (i.e. we leave any '-' intact). */
++		char const *session_type = g_getenv("XDG_SESSION_TYPE");
++        target = g_strdup_printf ("gnome-session-%s",
++                                  session_type ? session_type : "wayland");// , session_name);
++
++        /* if (systemd_unit_is_active (ctx.session_bus, target, &error)) */
++        /*         g_error ("Session manager is already running!"); */
++        /* if (error != NULL) */
++        /*         g_warning ("Failed to check if unit %s is active: %s", */
++        /*                    target, error->message); */
++        /* g_clear_error (&error); */
++
++        g_message ("Starting GNOME session target: %s", target);
++
++        if (!openrc_start_unit (target, &error))
++                g_error ("Failed to start unit %s: %s", target, error->message);
++		
++		char const *fifo_path = "/tmp/gnome-shell.pid";
++        /* fifo_path = g_build_filename (g_get_user_runtime_dir (), */
++        /*                               "gnome-session-leader-fifo", */
++        /*                               NULL); */
++        if (mkfifo (fifo_path, 0666) < 0 && errno != EEXIST)
++                g_warning ("Failed to create leader FIFO: %m");
++		//fifo_path = g_strdup_printf("gnome-session-%s.
++
++        ctx.fifo_fd = g_open (fifo_path, O_WRONLY | O_CLOEXEC, 0666);
++        if (ctx.fifo_fd < 0)
++                g_error ("Failed to watch systemd session: open failed: %m");
++        if (fstat (ctx.fifo_fd, &statbuf) < 0)
++                g_error ("Failed to watch systemd session: fstat failed: %m");
++        else if (!(statbuf.st_mode & S_IFIFO))
++                g_error ("Failed to watch systemd session: FD is not a FIFO");
++
++        g_unix_fd_add (ctx.fifo_fd, G_IO_HUP, (GUnixFDSourceFunc) monitor_hangup_cb, &ctx);
++        g_unix_signal_add (SIGHUP, leader_term_or_int_signal_cb, &ctx);
++        g_unix_signal_add (SIGTERM, leader_term_or_int_signal_cb, &ctx);
++        g_unix_signal_add (SIGINT, leader_term_or_int_signal_cb, &ctx);
++
++        g_debug ("Waiting for session to shutdown");
++        g_main_loop_run (ctx.loop);
++        return 0;
++}
+diff --git a/gnome-session/meson.build b/gnome-session/meson.build
+index 403d0572..d4d78b2e 100644
+--- a/gnome-session/meson.build
++++ b/gnome-session/meson.build
+@@ -21,7 +21,7 @@ executable(
+ 
+ sources = files(
+     'gsm-util.c',
+-    'leader-systemd.c',
++    'leader-openrc.c',
+ )
+ 
+ executable(
+diff --git a/meson.build b/meson.build
+index b10c9455..aaed3325 100644
+--- a/meson.build
++++ b/meson.build
+@@ -90,20 +90,29 @@ session_deps = [
+   dependency('json-glib-1.0', version: '>= 0.10')
+ ]
+ 
+-libsystemd_dep = dependency('libsystemd', version: '>= 209', required: true)
+-config_h.set('SYSTEMD_STRICT_ENV',
+-              libsystemd_dep.version().version_compare('< 248'))
+-
+-session_bin_deps = session_deps + [
+-  libsystemd_dep,
+-  dependency('gio-unix-2.0', version: glib_req_version),
+-]
++libsystemd_dep = dependency('libsystemd', version: '>= 209', required: false)
++if libsystemd_dep.found()
++  config_h.set('SYSTEMD_STRICT_ENV',
++                libsystemd_dep.version().version_compare('< 248'))
++  session_bin_deps = session_deps + [
++    libsystemd_dep,
++    dependency('gio-unix-2.0', version: glib_req_version),
++  ]
++else
++  elogind_dep = dependency('libelogind', version: '>=209', required: true)
++  session_bin_deps = session_deps + [
++    elogind_dep,
++    dependency('gio-unix-2.0', version: glib_req_version),
++  ]
++endif
+ 
+-systemd_userunitdir = get_option('systemduserunitdir')
+-if systemd_userunitdir == ''
+-  systemd_dep = dependency('systemd', version: '>= 242', required: true)
+-  systemd_userunitdir = systemd_dep.get_variable(pkgconfig: 'systemduserunitdir',
+-                                                 pkgconfig_define: ['prefix', session_prefix])
++if libsystemd_dep.found()
++  systemd_userunitdir = get_option('systemduserunitdir')
++  if systemd_userunitdir == ''
++    systemd_dep = dependency('systemd', version: '>= 242', required: true)
++    systemd_userunitdir = systemd_dep.get_variable(pkgconfig: 'systemduserunitdir',
++                                                   pkgconfig_define: ['prefix', session_prefix])
++  endif
+ endif
+ 
+ configure_file(
+@@ -141,7 +150,6 @@ summary_options = {
+  'Use *_DISABLE_DEPRECATED': get_option('deprecation_flags'),
+  'Build Docbook': get_option('docbook'),
+  'Build manpages': get_option('man'),
+- 'Systemd Units Directory': systemd_userunitdir,
+ }
+ 
+ summary_dirs = {
+-- 
+GitLab
+
+
+From 8d8b9660a8cebc80a86b05cb440970ceb08eb617 Mon Sep 17 00:00:00 2001
+From: Swagtoy <me@ow.swag.toys>
+Date: Tue, 23 Sep 2025 18:39:00 -0400
+Subject: [PATCH 2/6] Update README
+
+---
+ README.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/README.md b/README.md
+index f461c06f..6dc02c50 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,11 @@
++# OpenRC changes
++
++This is a fork of GNOME-session for OpenRC users. It creates a new `leader-systemd.c` as well as some init scripts to make GNOME shell work.
++
++This was created for Gentoo, as we plan to use this but only apply a patch over the core gnome-session meson files and just drop the new files in. This is because `USE=systemd` implementation should work just fine without any adjustments (and it makes bumping a little easier).
++
++For other distributions that use OpenRC, as far as I'm aware, things should also work just fine. YMMV :-)
++
+ # GNOME Session Manager
+ 
+ The GNOME session manager is in charge of starting the core components of the
+-- 
+GitLab
+
+
+From 08f09a3811d2e3d07cb921556b69059bd20053a1 Mon Sep 17 00:00:00 2001
+From: Swagtoy <me@ow.swag.toys>
+Date: Wed, 24 Sep 2025 00:14:52 -0400
+Subject: [PATCH 3/6] Lazy syslog hook
+
+---
+ gnome-session/leader-main.c   | 22 +++++++++++++++++++++-
+ gnome-session/leader-openrc.c | 23 +++++++++++++++++++++++
+ gnome-session/service-main.c  | 21 +++++++++++++++++++++
+ 3 files changed, 65 insertions(+), 1 deletion(-)
+
+diff --git a/gnome-session/leader-main.c b/gnome-session/leader-main.c
+index 6b90c76e..f01c8d3c 100644
+--- a/gnome-session/leader-main.c
++++ b/gnome-session/leader-main.c
+@@ -25,11 +25,16 @@
+ #include <glib.h>
+ #include <glib-unix.h>
+ #include <gio/gio.h>
++#include <sys/syslog.h>
+ 
+ #include "gsm-util.h"
+ 
+ #define INIT_WORKER_PATH (LIBEXECDIR "/gnome-session-init-worker")
+-
++void
++debug_logger(gchar const *log_domain,
++             GLogLevelFlags log_level,
++             gchar const *message,
++             gpointer user_data);
+ static char *
+ shell_to_login_shell (const char *shell)
+ {
+@@ -169,9 +174,23 @@ set_up_environment (void)
+         g_setenv ("XDG_MENU_PREFIX", "gnome-", TRUE);
+ }
+ 
++void
++debug_logger(gchar const *log_domain,
++             GLogLevelFlags log_level,
++             gchar const *message,
++             gpointer user_data)
++{
++        printf("%s\n", message);
++        syslog(LOG_INFO, "%s", message);
++}
++
++
+ int
+ main (int argc, char **argv)
+ {
++#if 1
++        g_log_set_default_handler(debug_logger, NULL);
++#endif
+         g_autoptr (GError) error = NULL;
+         g_autofree char *session_name = NULL;
+         gboolean debug = FALSE;
+@@ -191,6 +210,7 @@ main (int argc, char **argv)
+                 { NULL, 0, 0, 0, NULL, NULL, NULL }
+         };
+ 
++        g_info("Hello");
+         /* Make sure that we have a session bus */
+         if (!g_getenv ("DBUS_SESSION_BUS_ADDRESS"))
+                 g_error ("No session bus running! Cannot continue");
+diff --git a/gnome-session/leader-openrc.c b/gnome-session/leader-openrc.c
+index 3c8d9496..cdfc0231 100644
+--- a/gnome-session/leader-openrc.c
++++ b/gnome-session/leader-openrc.c
+@@ -22,9 +22,17 @@
+ #include <glib.h>
+ #include <glib-unix.h>
+ #include <gio/gio.h>
++#include <sys/syslog.h>
+ 
+ #include "gsm-util.h"
+ 
++void
++debug_logger(gchar const *log_domain,
++             GLogLevelFlags log_level,
++             gchar const *message,
++             gpointer user_data);
++
++
+ typedef struct {
+         GDBusConnection *session_bus;
+         GMainLoop *loop;
+@@ -198,6 +206,16 @@ monitor_hangup_cb (int          fd,
+         return G_SOURCE_REMOVE;
+ }
+ 
++void
++debug_logger(gchar const *log_domain,
++             GLogLevelFlags log_level,
++             gchar const *message,
++             gpointer user_data)
++{
++        printf("%s\n", message);
++        syslog(LOG_INFO, "%s", message);
++}
++
+ /**
+  * This is the session leader, i.e. it is the only process that's not managed
+  * by the systemd user instance. This process is the one executed by GDM, and
+@@ -234,6 +252,9 @@ monitor_hangup_cb (int          fd,
+ int
+ main (int argc, char **argv)
+ {
++#if 1
++        g_log_set_default_handler(debug_logger, NULL);
++#endif
+         g_autoptr (GError) error = NULL;
+         g_auto (Leader) ctx = { .fifo_fd = -1 };
+         const char *session_name = NULL;
+@@ -249,6 +270,8 @@ main (int argc, char **argv)
+         debug_string = g_getenv ("GNOME_SESSION_DEBUG");
+         if (debug_string != NULL)
+             g_log_set_debug_enabled (atoi (debug_string) == 1);
++        g_log_set_debug_enabled(TRUE);
++        g_debug("Hello.");
+ 
+         //gsm_util_export_user_environment (&error);
+         //if (error)
+diff --git a/gnome-session/service-main.c b/gnome-session/service-main.c
+index eae1dee0..a8b9a002 100644
+--- a/gnome-session/service-main.c
++++ b/gnome-session/service-main.c
+@@ -25,6 +25,7 @@
+ #include <glib.h>
+ #include <glib-unix.h>
+ #include <gio/gio.h>
++#include <sys/syslog.h>
+ 
+ #include "gsm-util.h"
+ #include "gsm-manager.h"
+@@ -37,6 +38,12 @@ static char *session_name = NULL;
+ static GsmManager *manager = NULL;
+ static GMainLoop *loop = NULL;
+ 
++void
++debug_logger(gchar const *log_domain,
++             GLogLevelFlags log_level,
++             gchar const *message,
++             gpointer user_data);
++
+ void
+ gsm_quit (void)
+ {
+@@ -137,9 +144,22 @@ on_bus_acquired (GDBusConnection *connection,
+         create_manager ();
+ }
+ 
++void
++debug_logger(gchar const *log_domain,
++             GLogLevelFlags log_level,
++             gchar const *message,
++             gpointer user_data)
++{
++        printf("%s\n", message);
++        syslog(LOG_INFO, "%s", message);
++}
++
+ int
+ main (int argc, char **argv)
+ {
++#if 1
++        g_log_set_default_handler(debug_logger, NULL);
++#endif
+         g_autoptr (GError) error = NULL;
+         g_autoptr (GOptionContext) options = NULL;
+         const char *debug = NULL;
+@@ -162,6 +182,7 @@ main (int argc, char **argv)
+         debug = g_getenv ("GNOME_SESSION_DEBUG");
+         if (debug != NULL)
+                 g_log_set_debug_enabled (atoi (debug) == 1);
++        g_log_set_debug_enabled (TRUE);
+ 
+         /* Talk to logind before acquiring a name, since it does synchronous
+          * calls at initialization time that invoke a main loop and if we
+-- 
+GitLab
+
+
+From e0f781c6a9d447713089e52009e12f3996287e34 Mon Sep 17 00:00:00 2001
+From: Swagtoy <me@ow.swag.toys>
+Date: Wed, 24 Sep 2025 01:59:01 -0400
+Subject: [PATCH 4/6] Start a lot of stuff in the background
+
+Signed-off-by: Swagtoy <me@ow.swag.toys>
+---
+ data/meson.build                    |  1 +
+ data/openrc/gnome-session           |  1 +
+ data/openrc/gnome-session-dbus      | 21 +++++++++++++++++++++
+ data/openrc/gnome-shell             |  3 ++-
+ data/openrc/gsd-a11y-settings       |  3 ++-
+ data/openrc/gsd-color               |  3 ++-
+ data/openrc/gsd-datetime            |  3 ++-
+ data/openrc/gsd-housekeeping        |  3 ++-
+ data/openrc/gsd-keyboard            |  3 ++-
+ data/openrc/gsd-media-keys          |  3 ++-
+ data/openrc/gsd-power               |  3 ++-
+ data/openrc/gsd-print-notifications |  3 ++-
+ data/openrc/gsd-rfkill              |  3 ++-
+ data/openrc/gsd-screensaver-proxy   |  3 ++-
+ data/openrc/gsd-sharing             |  3 ++-
+ data/openrc/gsd-smartcard           |  3 ++-
+ data/openrc/gsd-sound               |  3 ++-
+ data/openrc/gsd-usb-protection      |  3 ++-
+ data/openrc/gsd-wacom               |  3 ++-
+ data/openrc/gsd-wwan                |  3 ++-
+ data/openrc/gsd-xsettings           |  3 ++-
+ 21 files changed, 59 insertions(+), 18 deletions(-)
+ create mode 100755 data/openrc/gnome-session-dbus
+
+diff --git a/data/meson.build b/data/meson.build
+index 513750bf..1df72db3 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -133,6 +133,7 @@ else
+     'openrc/gnome-session-wayland',
+     'openrc/gnome-shell',
+     'openrc/gnome-settings-daemon',
++    'openrc/gnome-session-dbus',
+ 
+     # gnome settings daemon
+     'openrc/gsd-a11y-settings',
+diff --git a/data/openrc/gnome-session b/data/openrc/gnome-session
+index d208e16a..be0151fd 100755
+--- a/data/openrc/gnome-session
++++ b/data/openrc/gnome-session
+@@ -5,4 +5,5 @@ description="GNOME Session (base)"
+ depend() {
+ 	need gnome-shell
+ 	need gnome-settings-daemon
++	need gnome-session-dbus
+ }
+diff --git a/data/openrc/gnome-session-dbus b/data/openrc/gnome-session-dbus
+new file mode 100755
+index 00000000..e538a7a4
+--- /dev/null
++++ b/data/openrc/gnome-session-dbus
+@@ -0,0 +1,21 @@
++#!/sbin/openrc-run
++
++description="GNOME session dbus daemon"
++
++start() {
++	ebegin "Starting ${description}"
++	if [ -f /usr/local/libexec/gnome-session-service ]; then
++		start-stop-daemon --start --exec /usr/local/libexec/gnome-session-service -b -- --session=gnome 
++	else
++		echo nope
++		#/usr/libexec/gnome-session-service --session=gnome
++	fi
++	eend $?
++}
++
++stop() {
++	ebegin "Stopping ${description}"
++	# hack
++	kill -15 `pgrep -f gnome-session-service`
++	eend $?
++}
+diff --git a/data/openrc/gnome-shell b/data/openrc/gnome-shell
+index ef828451..9967af56 100755
+--- a/data/openrc/gnome-shell
++++ b/data/openrc/gnome-shell
+@@ -5,4 +5,5 @@ XDG_CURRENT_DESKTOP=GNOME
+ export XDG_CURRENT_DESKTOP
+ command="/usr/bin/gnome-shell"
+ command_args="--wayland"
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/gnome-shell.pid"
+diff --git a/data/openrc/gsd-a11y-settings b/data/openrc/gsd-a11y-settings
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-a11y-settings
++++ b/data/openrc/gsd-a11y-settings
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-color b/data/openrc/gsd-color
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-color
++++ b/data/openrc/gsd-color
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-datetime b/data/openrc/gsd-datetime
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-datetime
++++ b/data/openrc/gsd-datetime
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-housekeeping b/data/openrc/gsd-housekeeping
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-housekeeping
++++ b/data/openrc/gsd-housekeeping
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-keyboard b/data/openrc/gsd-keyboard
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-keyboard
++++ b/data/openrc/gsd-keyboard
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-media-keys b/data/openrc/gsd-media-keys
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-media-keys
++++ b/data/openrc/gsd-media-keys
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-power b/data/openrc/gsd-power
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-power
++++ b/data/openrc/gsd-power
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-print-notifications b/data/openrc/gsd-print-notifications
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-print-notifications
++++ b/data/openrc/gsd-print-notifications
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-rfkill b/data/openrc/gsd-rfkill
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-rfkill
++++ b/data/openrc/gsd-rfkill
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-screensaver-proxy b/data/openrc/gsd-screensaver-proxy
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-screensaver-proxy
++++ b/data/openrc/gsd-screensaver-proxy
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-sharing b/data/openrc/gsd-sharing
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-sharing
++++ b/data/openrc/gsd-sharing
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-smartcard b/data/openrc/gsd-smartcard
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-smartcard
++++ b/data/openrc/gsd-smartcard
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-sound b/data/openrc/gsd-sound
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-sound
++++ b/data/openrc/gsd-sound
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-usb-protection b/data/openrc/gsd-usb-protection
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-usb-protection
++++ b/data/openrc/gsd-usb-protection
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-wacom b/data/openrc/gsd-wacom
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-wacom
++++ b/data/openrc/gsd-wacom
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-wwan b/data/openrc/gsd-wwan
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-wwan
++++ b/data/openrc/gsd-wwan
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-xsettings b/data/openrc/gsd-xsettings
+index 68a1bb99..db9f9f97 100755
+--- a/data/openrc/gsd-xsettings
++++ b/data/openrc/gsd-xsettings
+@@ -3,4 +3,5 @@
+ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+-#pidfile="/tmp/gnome-shell.pid"
++command_background="true"
++pidfile="/tmp/${RC_SVCNAME}.pid"
+-- 
+GitLab
+
+
+From 633d0b81a8dac6ae2bdc775a966b9796f605196c Mon Sep 17 00:00:00 2001
+From: Swagtoy <me@ow.swag.toys>
+Date: Fri, 26 Sep 2025 05:09:31 -0400
+Subject: [PATCH 5/6] Proper session handling
+
+Everything works! But, you need to login as the user gdm-greeter (a regular user, not a system user) who has group gdm. Also, you must actually be logged in as the user, so you have to set a password to. I will try to figure this out, but the primary issue with why you need to be logged in is because dbus needs to be started in time. I might try to do a hack or check if dbus has started before starting gnome-shell, but it's weird.
+---
+ data/meson.build                    | 32 ++++++++++++++++
+ data/openrc/gnome-session           | 11 +++++-
+ data/openrc/gnome-session-dbus      |  4 +-
+ data/openrc/gnome-session-wayland   |  4 +-
+ data/openrc/gnome-shell.gnome-login |  9 +++++
+ gnome-session/leader-openrc.c       | 58 ++++++++++++++++++-----------
+ 6 files changed, 93 insertions(+), 25 deletions(-)
+ create mode 100755 data/openrc/gnome-shell.gnome-login
+
+diff --git a/data/meson.build b/data/meson.build
+index 1df72db3..bb6c2479 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -132,6 +132,7 @@ else
+     'openrc/gnome-session-tty',
+     'openrc/gnome-session-wayland',
+     'openrc/gnome-shell',
++	'openrc/gnome-shell.gnome-login',
+     'openrc/gnome-settings-daemon',
+     'openrc/gnome-session-dbus',
+ 
+@@ -165,6 +166,37 @@ else
+     openrc_target,
+     install_dir: '/etc/user/init.d'
+   )
++  
++  gnome_sessions = [ 'gnome', 'gnome-login', 'gnome-initial-setup' ]
++  targets = [
++    'gnome-session-wayland',
++    'gnome-session',
++    'gnome-session-dbus',
++  ]
++  
++  mapped_target = []
++  mapped_target_rename = []
++  
++  foreach session : gnome_sessions
++    foreach target : targets
++      mapped_target += 'openrc/' + target
++      mapped_target_rename += target + '.' + session
++    endforeach
++    # HACK done above, it seems like symlinks break stuff with openrc
++    #foreach target : targets
++    #  install_symlink(
++    #    target + '--' + session,
++    #    install_dir: '/etc/user/init.d',
++    #    pointing_to: target
++    #  )
++    #endforeach
++  endforeach
++  
++  install_data(
++    mapped_target,
++    install_dir: '/etc/user/init.d',
++    rename: mapped_target_rename
++  )
+ 
+   # Install resource limits that are applied to GNOME-launched apps
+ 
+diff --git a/data/openrc/gnome-session b/data/openrc/gnome-session
+index be0151fd..51c7301e 100755
+--- a/data/openrc/gnome-session
++++ b/data/openrc/gnome-session
+@@ -2,8 +2,15 @@
+ 
+ description="GNOME Session (base)"
+ 
++_session=$(echo "${RC_SVCNAME}" | sed -e "s|.*\.||g")
++
+ depend() {
+-	need gnome-shell
++	need dbus
++	if [ "${_session}" == "gnome-login" ]; then
++		need gnome-shell.gnome-login
++	else
++		need gnome-shell
++	fi
+ 	need gnome-settings-daemon
+-	need gnome-session-dbus
++	need "gnome-session-dbus.${_session}"
+ }
+diff --git a/data/openrc/gnome-session-dbus b/data/openrc/gnome-session-dbus
+index e538a7a4..cd9c39a6 100755
+--- a/data/openrc/gnome-session-dbus
++++ b/data/openrc/gnome-session-dbus
+@@ -2,10 +2,12 @@
+ 
+ description="GNOME session dbus daemon"
+ 
++_session=$(echo "${RC_SVCNAME}" | sed -e "s|.*\.||g")
++
+ start() {
+ 	ebegin "Starting ${description}"
+ 	if [ -f /usr/local/libexec/gnome-session-service ]; then
+-		start-stop-daemon --start --exec /usr/local/libexec/gnome-session-service -b -- --session=gnome 
++		start-stop-daemon --start --exec /usr/local/libexec/gnome-session-service -b -- --session="${_session}"
+ 	else
+ 		echo nope
+ 		#/usr/libexec/gnome-session-service --session=gnome
+diff --git a/data/openrc/gnome-session-wayland b/data/openrc/gnome-session-wayland
+index 216ef579..6f137b0b 100755
+--- a/data/openrc/gnome-session-wayland
++++ b/data/openrc/gnome-session-wayland
+@@ -2,6 +2,8 @@
+ 
+ description="GNOME Session (wayland)"
+ 
++_session=$(echo "${RC_SVCNAME}" | sed -e "s|.*\.||g")
++
+ depend() {
+-	need gnome-session
++	need "gnome-session.${_session}"
+ }
+diff --git a/data/openrc/gnome-shell.gnome-login b/data/openrc/gnome-shell.gnome-login
+new file mode 100755
+index 00000000..8bbf3ebe
+--- /dev/null
++++ b/data/openrc/gnome-shell.gnome-login
+@@ -0,0 +1,9 @@
++#!/sbin/openrc-run
++
++description="GNOME Shell (login)"
++XDG_CURRENT_DESKTOP=GNOME
++export XDG_CURRENT_DESKTOP
++command="/usr/bin/gnome-shell"
++command_args="--wayland --mode=gdm"
++command_background="true"
++pidfile="/tmp/gnome-shell-gdm.pid"
+diff --git a/gnome-session/leader-openrc.c b/gnome-session/leader-openrc.c
+index cdfc0231..7c2b09d0 100644
+--- a/gnome-session/leader-openrc.c
++++ b/gnome-session/leader-openrc.c
+@@ -68,6 +68,13 @@ openrc_unit_action (const char       *unit,
+ 	return g_spawn_command_line_async(str, error);
+ }
+ 
++static gboolean
++start_gnome_pls (
++                 GError          **error)
++{
++	return g_spawn_command_line_async("/usr/bin/gnome-shell --wayland", error);
++}
++
+ static gboolean
+ openrc_start_unit (const char       *unit,
+                     GError          **error)
+@@ -75,6 +82,13 @@ openrc_start_unit (const char       *unit,
+ 	return openrc_unit_action(unit, "start", error);
+ }
+ 
++static gboolean
++openrc_stop_unit (const char       *unit,
++                    GError          **error)
++{
++	return openrc_unit_action(unit, "stop", error);
++}
++
+ static gboolean
+ systemd_reset_failed (GDBusConnection  *connection,
+                       GError          **error)
+@@ -271,7 +285,7 @@ main (int argc, char **argv)
+         if (debug_string != NULL)
+             g_log_set_debug_enabled (atoi (debug_string) == 1);
+         g_log_set_debug_enabled(TRUE);
+-        g_debug("Hello.");
++        g_debug("Hi! from leader-openrc.");
+ 
+         //gsm_util_export_user_environment (&error);
+         //if (error)
+@@ -285,9 +299,9 @@ main (int argc, char **argv)
+                 g_error ("Failed to obtain session bus: %s", error->message);
+ 
+         /* We don't escape the name (i.e. we leave any '-' intact). */
+-		char const *session_type = g_getenv("XDG_SESSION_TYPE");
+-        target = g_strdup_printf ("gnome-session-%s",
+-                                  session_type ? session_type : "wayland");// , session_name);
++	char const *session_type = g_getenv("XDG_SESSION_TYPE");
++        target = g_strdup_printf ("gnome-session-%s.%s",
++                                  session_type ? session_type : "wayland", session_name);
+ 
+         /* if (systemd_unit_is_active (ctx.session_bus, target, &error)) */
+         /*         g_error ("Session manager is already running!"); */
+@@ -298,29 +312,31 @@ main (int argc, char **argv)
+ 
+         g_message ("Starting GNOME session target: %s", target);
+ 
++	//if (strcmp(session_name, "gnome-login") == 0)
++	//	start_gnome_pls(&error);
+         if (!openrc_start_unit (target, &error))
+                 g_error ("Failed to start unit %s: %s", target, error->message);
+ 		
+-		char const *fifo_path = "/tmp/gnome-shell.pid";
++	//	char const *fifo_path = "/tmp/gnome-shell.pid";
+         /* fifo_path = g_build_filename (g_get_user_runtime_dir (), */
+         /*                               "gnome-session-leader-fifo", */
+         /*                               NULL); */
+-        if (mkfifo (fifo_path, 0666) < 0 && errno != EEXIST)
+-                g_warning ("Failed to create leader FIFO: %m");
+-		//fifo_path = g_strdup_printf("gnome-session-%s.
+-
+-        ctx.fifo_fd = g_open (fifo_path, O_WRONLY | O_CLOEXEC, 0666);
+-        if (ctx.fifo_fd < 0)
+-                g_error ("Failed to watch systemd session: open failed: %m");
+-        if (fstat (ctx.fifo_fd, &statbuf) < 0)
+-                g_error ("Failed to watch systemd session: fstat failed: %m");
+-        else if (!(statbuf.st_mode & S_IFIFO))
+-                g_error ("Failed to watch systemd session: FD is not a FIFO");
+-
+-        g_unix_fd_add (ctx.fifo_fd, G_IO_HUP, (GUnixFDSourceFunc) monitor_hangup_cb, &ctx);
+-        g_unix_signal_add (SIGHUP, leader_term_or_int_signal_cb, &ctx);
+-        g_unix_signal_add (SIGTERM, leader_term_or_int_signal_cb, &ctx);
+-        g_unix_signal_add (SIGINT, leader_term_or_int_signal_cb, &ctx);
++        /* if (mkfifo (fifo_path, 0666) < 0 && errno != EEXIST) */
++        /*         g_warning ("Failed to create leader FIFO: %m"); */
++	/* 	//fifo_path = g_strdup_printf("gnome-session-%s. */
++
++        /* ctx.fifo_fd = g_open (fifo_path, O_WRONLY | O_CLOEXEC, 0666); */
++        /* if (ctx.fifo_fd < 0) */
++        /*         g_error ("Failed to watch systemd session: open failed: %m"); */
++        /* if (fstat (ctx.fifo_fd, &statbuf) < 0) */
++        /*         g_error ("Failed to watch systemd session: fstat failed: %m"); */
++        /* else if (!(statbuf.st_mode & S_IFIFO)) */
++        /*         g_error ("Failed to watch systemd session: FD is not a FIFO"); */
++
++        /* g_unix_fd_add (ctx.fifo_fd, G_IO_HUP, (GUnixFDSourceFunc) monitor_hangup_cb, &ctx); */
++        /* g_unix_signal_add (SIGHUP, leader_term_or_int_signal_cb, &ctx); */
++        /* g_unix_signal_add (SIGTERM, leader_term_or_int_signal_cb, &ctx); */
++        /* g_unix_signal_add (SIGINT, leader_term_or_int_signal_cb, &ctx); */
+ 
+         g_debug ("Waiting for session to shutdown");
+         g_main_loop_run (ctx.loop);
+-- 
+GitLab
+
+
+From 0db73cb39e1e5e8c658fe7c0ed7b9af2c6de84c2 Mon Sep 17 00:00:00 2001
+From: Swagtoy <me@ow.swag.toys>
+Date: Fri, 26 Sep 2025 20:24:26 -0400
+Subject: [PATCH 6/6] Fix PID clashing and refactor gsd
+
+Signed-off-by: Swagtoy <me@ow.swag.toys>
+---
+ data/meson.build                       | 55 ++++++++++++++++----------
+ data/openrc/gnome-session-dbus         | 40 ++++++++++---------
+ data/openrc/gnome-shell                |  2 +-
+ data/openrc/gnome-shell.gnome-login    |  2 +-
+ data/openrc/{gsd-a11y-settings => gsd} |  2 +-
+ data/openrc/gsd-color                  |  7 ----
+ data/openrc/gsd-datetime               |  7 ----
+ data/openrc/gsd-housekeeping           |  7 ----
+ data/openrc/gsd-keyboard               |  7 ----
+ data/openrc/gsd-media-keys             |  7 ----
+ data/openrc/gsd-power                  |  7 ----
+ data/openrc/gsd-print-notifications    |  7 ----
+ data/openrc/gsd-rfkill                 |  7 ----
+ data/openrc/gsd-screensaver-proxy      |  7 ----
+ data/openrc/gsd-sharing                |  7 ----
+ data/openrc/gsd-smartcard              |  7 ----
+ data/openrc/gsd-sound                  |  7 ----
+ data/openrc/gsd-usb-protection         |  7 ----
+ data/openrc/gsd-wacom                  |  7 ----
+ data/openrc/gsd-wwan                   |  7 ----
+ data/openrc/gsd-xsettings              |  7 ----
+ 21 files changed, 60 insertions(+), 153 deletions(-)
+ rename data/openrc/{gsd-a11y-settings => gsd} (74%)
+ delete mode 100755 data/openrc/gsd-color
+ delete mode 100755 data/openrc/gsd-datetime
+ delete mode 100755 data/openrc/gsd-housekeeping
+ delete mode 100755 data/openrc/gsd-keyboard
+ delete mode 100755 data/openrc/gsd-media-keys
+ delete mode 100755 data/openrc/gsd-power
+ delete mode 100755 data/openrc/gsd-print-notifications
+ delete mode 100755 data/openrc/gsd-rfkill
+ delete mode 100755 data/openrc/gsd-screensaver-proxy
+ delete mode 100755 data/openrc/gsd-sharing
+ delete mode 100755 data/openrc/gsd-smartcard
+ delete mode 100755 data/openrc/gsd-sound
+ delete mode 100755 data/openrc/gsd-usb-protection
+ delete mode 100755 data/openrc/gsd-wacom
+ delete mode 100755 data/openrc/gsd-wwan
+ delete mode 100755 data/openrc/gsd-xsettings
+
+diff --git a/data/meson.build b/data/meson.build
+index bb6c2479..81db2d12 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -132,28 +132,10 @@ else
+     'openrc/gnome-session-tty',
+     'openrc/gnome-session-wayland',
+     'openrc/gnome-shell',
+-	'openrc/gnome-shell.gnome-login',
++    'openrc/gnome-shell.gnome-login',
+     'openrc/gnome-settings-daemon',
+     'openrc/gnome-session-dbus',
+-
+-    # gnome settings daemon
+-    'openrc/gsd-a11y-settings',
+-    'openrc/gsd-color',
+-    'openrc/gsd-datetime',
+-    'openrc/gsd-housekeeping',
+-    'openrc/gsd-keyboard',
+-    'openrc/gsd-media-keys',
+-    'openrc/gsd-power',
+-    'openrc/gsd-print-notifications',
+-    'openrc/gsd-rfkill',
+-    'openrc/gsd-screensaver-proxy',
+-    'openrc/gsd-sharing',
+-#    'openrc/gsd-smartcard',
+-    'openrc/gsd-sound',
+-    'openrc/gsd-usb-protection',
+-#    'openrc/gsd-wacom',
+-#    'openrc/gsd-wwan',
+-    'openrc/gsd-xsettings',
++    'openrc/gsd',
+   ]
+   # if have_x11
+   #   openrc_target += [
+@@ -161,12 +143,44 @@ else
+   #     'openrc/gnome-session-x11.target',
+   #   ]
+   # endif
++  
++  openrc_gsd = [
++    'gsd-a11y-settings',
++    'gsd-color',
++    'gsd-datetime',
++    'gsd-housekeeping',
++    'gsd-keyboard',
++    'gsd-media-keys',
++    'gsd-power',
++    'gsd-print-notifications',
++    'gsd-rfkill',
++    'gsd-screensaver-proxy',
++    'gsd-sharing',
++    'gsd-smartcard',
++    'gsd-sound',
++    'gsd-usb-protection',
++    'gsd-wacom',
++    'gsd-wwan',
++    'gsd-xsettings',
++  ]
+ 
++  # Install the primary services
++  # TODO installs unneeded duplicates since we can't symlink due to that OpenRC bug
+   install_data(
+     openrc_target,
+     install_dir: '/etc/user/init.d'
+   )
+   
++  # Create symlinks of gsd daemons
++  foreach gsd : openrc_gsd
++    install_symlink(
++      gsd,
++      install_dir: '/etc/user/init.d',
++      pointing_to: 'gsd'
++    )
++  endforeach
++  
++  # Create services like gnome-session.{gnome,gnome-login,...}
+   gnome_sessions = [ 'gnome', 'gnome-login', 'gnome-initial-setup' ]
+   targets = [
+     'gnome-session-wayland',
+@@ -174,6 +188,7 @@ else
+     'gnome-session-dbus',
+   ]
+   
++  # Since we can't do symlinks yet, we have to create copies of the symlinked services
+   mapped_target = []
+   mapped_target_rename = []
+   
+diff --git a/data/openrc/gnome-session-dbus b/data/openrc/gnome-session-dbus
+index cd9c39a6..9092012d 100755
+--- a/data/openrc/gnome-session-dbus
++++ b/data/openrc/gnome-session-dbus
+@@ -1,23 +1,27 @@
+ #!/sbin/openrc-run
+ 
+-description="GNOME session dbus daemon"
+-
+ _session=$(echo "${RC_SVCNAME}" | sed -e "s|.*\.||g")
+ 
+-start() {
+-	ebegin "Starting ${description}"
+-	if [ -f /usr/local/libexec/gnome-session-service ]; then
+-		start-stop-daemon --start --exec /usr/local/libexec/gnome-session-service -b -- --session="${_session}"
+-	else
+-		echo nope
+-		#/usr/libexec/gnome-session-service --session=gnome
+-	fi
+-	eend $?
+-}
++description="GNOME session dbus daemon"
++command="/usr/libexec/gnome-session-service"
++comand_args='--session="${_session}"'
++command_background="true"
++pidfile="${XDG_RUNTIME_DIR}/gnome-session-dbus.pid"
++
++# start() {
++# 	ebegin "Starting ${description}"
++# 	if [ -f /usr/libexec/gnome-session-service ]; then
++# 		start-stop-daemon --start --exec /usr/local/libexec/gnome-session-service -b -- --session="${_session}"
++# 	else
++# 		echo nope
++# 		#/usr/libexec/gnome-session-service --session=gnome
++# 	fi
++# 	eend $?
++# }
+ 
+-stop() {
+-	ebegin "Stopping ${description}"
+-	# hack
+-	kill -15 `pgrep -f gnome-session-service`
+-	eend $?
+-}
++# stop() {
++# 	ebegin "Stopping ${description}"
++# 	# hack
++# 	kill -15 `pgrep -f gnome-session-service` || true
++# 	eend $?
++# }
+diff --git a/data/openrc/gnome-shell b/data/openrc/gnome-shell
+index 9967af56..9298a097 100755
+--- a/data/openrc/gnome-shell
++++ b/data/openrc/gnome-shell
+@@ -6,4 +6,4 @@ export XDG_CURRENT_DESKTOP
+ command="/usr/bin/gnome-shell"
+ command_args="--wayland"
+ command_background="true"
+-pidfile="/tmp/gnome-shell.pid"
++pidfile="${XDG_RUNTIME_DIR}/gnome-shell.pid"
+diff --git a/data/openrc/gnome-shell.gnome-login b/data/openrc/gnome-shell.gnome-login
+index 8bbf3ebe..cd44535a 100755
+--- a/data/openrc/gnome-shell.gnome-login
++++ b/data/openrc/gnome-shell.gnome-login
+@@ -6,4 +6,4 @@ export XDG_CURRENT_DESKTOP
+ command="/usr/bin/gnome-shell"
+ command_args="--wayland --mode=gdm"
+ command_background="true"
+-pidfile="/tmp/gnome-shell-gdm.pid"
++pidfile="${XDG_RUNTIME_DIR}/gnome-shell-gdm.pid"
+diff --git a/data/openrc/gsd-a11y-settings b/data/openrc/gsd
+similarity index 74%
+rename from data/openrc/gsd-a11y-settings
+rename to data/openrc/gsd
+index db9f9f97..e12ed1d6 100755
+--- a/data/openrc/gsd-a11y-settings
++++ b/data/openrc/gsd
+@@ -4,4 +4,4 @@ description="${RC_SVCNAME} daemon"
+ command="/usr/libexec/${RC_SVCNAME}"
+ command_args=""
+ command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
++pidfile="${XDG_RUNTIME_DIR}/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-color b/data/openrc/gsd-color
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-color
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-datetime b/data/openrc/gsd-datetime
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-datetime
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-housekeeping b/data/openrc/gsd-housekeeping
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-housekeeping
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-keyboard b/data/openrc/gsd-keyboard
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-keyboard
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-media-keys b/data/openrc/gsd-media-keys
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-media-keys
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-power b/data/openrc/gsd-power
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-power
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-print-notifications b/data/openrc/gsd-print-notifications
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-print-notifications
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-rfkill b/data/openrc/gsd-rfkill
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-rfkill
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-screensaver-proxy b/data/openrc/gsd-screensaver-proxy
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-screensaver-proxy
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-sharing b/data/openrc/gsd-sharing
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-sharing
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-smartcard b/data/openrc/gsd-smartcard
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-smartcard
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-sound b/data/openrc/gsd-sound
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-sound
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-usb-protection b/data/openrc/gsd-usb-protection
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-usb-protection
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-wacom b/data/openrc/gsd-wacom
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-wacom
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-wwan b/data/openrc/gsd-wwan
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-wwan
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+diff --git a/data/openrc/gsd-xsettings b/data/openrc/gsd-xsettings
+deleted file mode 100755
+index db9f9f97..00000000
+--- a/data/openrc/gsd-xsettings
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/sbin/openrc-run
+-
+-description="${RC_SVCNAME} daemon"
+-command="/usr/libexec/${RC_SVCNAME}"
+-command_args=""
+-command_background="true"
+-pidfile="/tmp/${RC_SVCNAME}.pid"
+-- 
+GitLab
+
