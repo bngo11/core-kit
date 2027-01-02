@@ -6,7 +6,7 @@ inherit cmake toolchain-funcs
 
 DESCRIPTION="mold: A Modern Linker in Rust 🦀"
 HOMEPAGE="https://github.com/rui314/mold"
-SRC_URI="https://github.com/rui314/mold/tarball/8293c8b8f50c0fddb35cfb02ec1af445732841c0 -> mold-3.1.0-8293c8b.tar.gz"
+SRC_URI="https://github.com/rui314/mold/tarball/649b44f9c2b30e1faba7cf43b45d72d402aabc13 -> mold-3.2.0-649b44f.tar.gz"
 
 # mold (MIT)
 #  - xxhash (BSD-2)

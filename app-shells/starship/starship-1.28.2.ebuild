@@ -6,8 +6,8 @@ inherit cargo
 
 DESCRIPTION="The minimal, blazing-fast, and infinitely customizable prompt for any shell"
 HOMEPAGE="https://github.com/starship/starship"
-SRC_URI="https://github.com/starship/starship/tarball/1a977e66e96ecce82675f39c381523976bbbf6aa -> starship-1.28.1-1a977e6.tar.gz
-https://direct.funtoo.org/94/af/75/94af75cf9645d7ba0384418bc056b27f3d36f20f9e66ff855ec416703a76078cebd5a8a856bf860443cb24d65d2784077166e68ae83e55595cc0d49f167b7d52 -> starship-1.28.1-funtoo-crates-bundle-269bfed8c90f015cd0b8d3ee65f58e12782434fb149d3a28e53072da328d1be03fc6c2434dd4b14744c2922c27a4d896275e27cb4de2a55224e6899ef401e179.tar.gz"
+SRC_URI="https://github.com/starship/starship/tarball/f069a87c8afc870893d1660858b98ff5f6ec9fa4 -> starship-1.28.2-f069a87.tar.gz
+https://direct.funtoo.org/aa/89/55/aa89556d15bc8d414e57ffaf9687142101ba4e32aa82bf43c3a36418f4e03b7e5a45f6fcaf4a46446ef238c086a01830e03f447d2a08998c98590ca6ffb7eba0 -> starship-1.28.2-funtoo-crates-bundle-d517259669d6c4d935ef18f4577717fa10bfa670e36665e746221091a8d1bec01f19a20ace8baa9f6b937e68d0da0aa71674b52f810d88bd9aa5b500b87aace7.tar.gz"
 LICENSE="ISC"
 SLOT="0"
 KEYWORDS="*"
