@@ -1,0 +1,115 @@
+#!/bin/bash
+# Dinit runner for Funtoo corenetwork (/etc/conf.d/netif.<iface> + /etc/netif.d/*)
+
+set -o pipefail
+
+action="${1:-}"
+interface="${2:-}"
+
+if [[ -z "${action}" || -z "${interface}" ]]; then
+	echo "Usage: $0 <start|stop> <interface>" >&2
+	exit 1
+fi
+
+case "${action}" in
+	start|stop) ;;
+	*)
+		echo "Unknown action: ${action} (expected start or stop)" >&2
+		exit 1
+		;;
+esac
+
+export RC_SVCNAME="netif.${interface}"
+
+# Load Gentoo logging helpers if available, otherwise provide minimal shims
+if [[ -r /lib/gentoo/functions.sh ]]; then
+	# shellcheck source=/dev/null
+	. /lib/gentoo/functions.sh
+else
+	ebegin() { printf ' * %s ...\n' "$*"; }
+	eend() {
+		local rc="${1:-0}"
+		shift 2>/dev/null || true
+		if [[ "${rc}" -ne 0 && -n "$*" ]]; then
+			printf ' !! %s\n' "$*" >&2
+		fi
+		return "${rc}"
+	}
+	einfo() { printf ' * %s\n' "$*"; }
+	ewarn() { printf ' * WARN: %s\n' "$*" >&2; }
+	eerror() { printf ' * ERROR: %s\n' "$*" >&2; }
+fi
+
+# OpenRC depend() no-ops when templates define netif_depend()
+need() { :; }
+use() { :; }
+after() { :; }
+before() { :; }
+provide() { :; }
+
+# Minimal start-stop-daemon --stop shim so /etc/netif.d/* templates work without OpenRC
+if ! command -v start-stop-daemon >/dev/null 2>&1; then
+	start-stop-daemon() {
+		local mode="" pidfile="" sig="TERM" quiet=0
+		while [[ $# -gt 0 ]]; do
+			case "$1" in
+				-K|--stop) mode="stop" ;;
+				-p|--pidfile) pidfile="$2"; shift ;;
+				--pidfile=*) pidfile="${1#*=}" ;;
+				-x|--exec) shift ;;
+				--exec=*) ;;
+				-s|--signal) sig="$2"; shift ;;
+				--signal=*) sig="${1#*=}" ;;
+				-q|--quiet) quiet=1 ;;
+				--) break ;;
+			esac
+			shift
+		done
+
+		if [[ "${mode}" != "stop" || -z "${pidfile}" ]]; then
+			eerror "start-stop-daemon shim only supports --stop --pidfile"
+			return 1
+		fi
+
+		if [[ ! -r "${pidfile}" ]]; then
+			[[ ${quiet} -eq 1 ]] || ewarn "PID file ${pidfile} not found"
+			return 0
+		fi
+
+		local pid
+		pid="$(< "${pidfile}")"
+		if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
+			kill "-${sig}" "${pid}" 2>/dev/null || true
+			local i
+			for i in 1 2 3 4 5 6 7 8 9 10; do
+				kill -0 "${pid}" 2>/dev/null || break
+				sleep 0.2
+			done
+			if kill -0 "${pid}" 2>/dev/null; then
+				kill -KILL "${pid}" 2>/dev/null || true
+			fi
+		fi
+		rm -f "${pidfile}"
+		return 0
+	}
+fi
+
+conf="/etc/conf.d/netif.${interface}"
+if [[ ! -r "${conf}" ]]; then
+	eerror "Configuration file ${conf} not found"
+	exit 1
+fi
+
+# shellcheck source=/dev/null
+. "${conf}"
+
+# Source corenetwork library (also sources /etc/netif.d/${template})
+# shellcheck source=/dev/null
+. /usr/libexec/dinit/netif-lib
+
+if [[ "${action}" == "start" ]]; then
+	start_pre
+	start
+else
+	stop
+fi

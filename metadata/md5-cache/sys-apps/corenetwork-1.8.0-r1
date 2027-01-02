@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Funtoo's networking scripts with dinit and OpenRC support
+EAPI=7
+HOMEPAGE=http://www.funtoo.org/Networking
+IUSE=dinit +openrc
+KEYWORDS=*
+LICENSE=BSD-2
+RDEPEND=sys-apps/iproute2 dinit? ( app-shells/bash sys-apps/dinit sys-apps/gentoo-functions ) openrc? ( sys-apps/openrc !<=sys-apps/openrc-0.12.4-r4 )
+SLOT=0
+SRC_URI=https://github.com/funtoo/corenetwork/tarball/87aff581398eba1f63bc38a3ea1dfac61eb34191 -> corenetwork-1.8.0-87aff58.tar.gz
+_eclasses_=dinit	42767ffa782bf94a96e1610bf3d8359c
+_md5_=a181872d5dc2c3aadb4e09bb1a18725b

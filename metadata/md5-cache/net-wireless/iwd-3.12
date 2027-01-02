@@ -10,5 +10,5 @@ LICENSE=GPL-2
 RDEPEND=sys-apps/dbus client? ( sys-libs/readline:0= ) ~dev-libs/ell-0.83 net-wireless/wireless-regdb crda? ( net-wireless/crda ) standalone? ( systemd? ( sys-apps/systemd ) !systemd? ( virtual/resolvconf ) )
 SLOT=0
 SRC_URI=https://mirrors.edge.kernel.org/pub/linux/network/wireless/iwd-3.12.tar.xz -> iwd-3.12.tar.xz
-_eclasses_=eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	linux-info	c90a203b1c14cfa77bd3e37a0e96c955	multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
-_md5_=f719f55107c8c26244019121ae1e27bf
+_eclasses_=dinit	42767ffa782bf94a96e1610bf3d8359c	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	linux-info	c90a203b1c14cfa77bd3e37a0e96c955	multilib	d410501a125f99ffb560b0c523cd3d1e	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=68133cfd42b8257823194d6b0d233baf

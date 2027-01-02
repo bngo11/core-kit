@@ -3,7 +3,7 @@
 EAPI=7
 
 PYTHON_COMPAT=( python3+ )
-inherit meson python-any-r1
+inherit dinit meson python-any-r1
 
 SRC_URI="https://gitlab.freedesktop.org/hadess/power-profiles-daemon/-/archive/0.30/power-profiles-daemon-0.30.tar.gz -> power-profiles-daemon-0.30.tar.gz"
 KEYWORDS="*"
@@ -41,4 +41,5 @@ src_configure() {
 src_install() {
 	meson_src_install
 	newinitd "${FILESDIR}/power-profiles-daemon" power-profiles-daemon
+	dinit_newservice "${FILESDIR}/power-profiles-daemon.dinit" power-profiles-daemon
 }

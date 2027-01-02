@@ -1,7 +1,7 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
-inherit flag-o-matic linux-info systemd
+inherit dinit flag-o-matic linux-info systemd
 
 DESCRIPTION="Wireless daemon for linux"
 HOMEPAGE="https://git.kernel.org/pub/scm/network/wireless/iwd.git/"
@@ -130,6 +130,7 @@ src_install() {
 	keepdir /var/lib/${PN}
 
 	newinitd "${FILESDIR}/iwd.initd-r1" iwd
+	dinit_newservice "${FILESDIR}/iwd.dinit" iwd
 
 	if use wired;then
 		newinitd "${FILESDIR}/ead.initd" ead

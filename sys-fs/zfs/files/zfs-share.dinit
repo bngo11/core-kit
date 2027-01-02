@@ -1,0 +1,6 @@
+type = scripted
+command = /sbin/zfs share -a
+stop-command = /sbin/zfs unshare -a
+depends-on: early-fs-zfs
+depends-on: local.target
+depends-on: network.target

@@ -1,0 +1,5 @@
+type = process
+command = /sbin/zed -F
+smooth-recovery = true
+depends-on: early-fs-zfs
+depends-on: local.target

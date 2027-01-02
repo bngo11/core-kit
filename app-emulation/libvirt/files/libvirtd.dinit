@@ -1,0 +1,7 @@
+type = process
+command = /usr/sbin/libvirtd
+smooth-recovery = true
+depends-on: dbus
+depends-on: virtlogd
+depends-on: local.target
+depends-on: network.target

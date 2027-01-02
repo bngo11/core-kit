@@ -1,0 +1,5 @@
+type = process
+command = /usr/libexec/power-profiles-daemon
+smooth-recovery = true
+depends-on: dbus
+depends-on: local.target

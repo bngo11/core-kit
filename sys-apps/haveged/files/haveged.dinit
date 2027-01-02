@@ -1,0 +1,4 @@
+type = process
+command = /usr/sbin/haveged -F -r 0
+smooth-recovery = true
+depends-on: local.target

@@ -8,4 +8,5 @@ LICENSE=GPL-3+
 RDEPEND=!<sys-apps/openrc-0.11.8 selinux? ( sec-policy/selinux-entropyd )
 SLOT=0
 SRC_URI=https://github.com/jirka-h/haveged/archive/refs/tags/v1.9.27.tar.gz -> haveged-1.9.27.tar.gz
-_md5_=3fbe386e294ddf142aa663c607d3b500
+_eclasses_=dinit	42767ffa782bf94a96e1610bf3d8359c
+_md5_=c333d4abccf10b80ed590718d8bf2d91

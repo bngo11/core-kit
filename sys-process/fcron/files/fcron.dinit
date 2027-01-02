@@ -1,0 +1,4 @@
+type = process
+command = /usr/libexec/fcron -f -c /etc/fcron/fcron.conf
+smooth-recovery = true
+depends-on: local.target

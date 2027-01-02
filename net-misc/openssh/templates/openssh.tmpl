@@ -2,7 +2,7 @@
 
 EAPI=7
 
-inherit user flag-o-matic multilib autotools pam systemd toolchain-funcs
+inherit dinit user flag-o-matic multilib autotools pam systemd toolchain-funcs
 
 # Make it more portable between straight releases
 # and _p? releases.
@@ -198,6 +198,9 @@ src_install() {
 	newinitd "${FILESDIR}"/sshd-r1.initd sshd
 	newconfd "${FILESDIR}"/sshd-r1.confd sshd
 
+	dinit_newservice "${FILESDIR}"/ssh-keygen.dinit ssh-keygen
+	dinit_newservice "${FILESDIR}"/sshd.dinit sshd
+
 	if use pam; then
 		newpamd "${FILESDIR}"/sshd.pam_include.2 sshd
 	fi
@@ -225,7 +228,12 @@ pkg_postinst() {
 	# OpenSSH is a critical service and restarting the daemon may be required for proper operation.
 	# This was needed with the glibc-2.33 update.
 
-	if [ -n "$( rc-service sshd status| grep started )" ]; then
+	if dinit_is_running; then
+		if dinitctl is-started sshd >/dev/null 2>&1; then
+			einfo "Restarting sshd service via dinitctl."
+			dinitctl restart sshd
+		fi
+	elif command -v rc-service >/dev/null 2>&1 && [[ -n "$(rc-service sshd status 2>/dev/null | grep started)" ]]; then
 		einfo "Restarting sshd service."
 		/etc/init.d/sshd restart
 	fi

@@ -1,0 +1,7 @@
+type = process
+command = /usr/sbin/syslog-ng -F -e -f /etc/syslog-ng/syslog-ng.conf
+smooth-recovery = true
+logfile = /var/log/syslog-ng.log
+before: local.target
+depends-on: pre-local.target
+options: starts-log

@@ -6,7 +6,7 @@ DISTUTILS_OPTIONAL=1
 PYTHON_COMPAT=( python3+ )
 DISTUTILS_USE_PEP517=setuptools
 
-inherit autotools bash-completion-r1 distutils-r1 flag-o-matic linux-info pam toolchain-funcs udev usr-ldscript
+inherit autotools bash-completion-r1 dinit distutils-r1 flag-o-matic linux-info pam toolchain-funcs udev usr-ldscript
 
 DESCRIPTION="{{ description }}"
 HOMEPAGE="https://github.com/openzfs/zfs"
@@ -183,6 +183,9 @@ src_install() {
 
 	# enforce best available python implementation
 	use minimal || python_fix_shebang "${ED}/bin"
+
+	dinit_newservice "${FILESDIR}"/zfs-zed.dinit zfs-zed
+	dinit_newservice "${FILESDIR}"/zfs-share.dinit zfs-share
 }
 
 pkg_postinst() {

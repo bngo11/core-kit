@@ -1,0 +1,5 @@
+type = process
+command = /usr/bin/lxcfs -l /var/lib/lxcfs
+smooth-recovery = true
+depends-on: local.target
+stop-timeout = 45

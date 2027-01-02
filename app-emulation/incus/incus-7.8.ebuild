@@ -2,7 +2,7 @@
 
 EAPI=7
 
-inherit autotools golang-base bash-completion-r1 linux-info user
+inherit autotools dinit golang-base bash-completion-r1 linux-info user
 
 DESCRIPTION="Fast, dense and secure container management"
 HOMEPAGE="https://linuxcontainers.org/incus/introduction/ https://github.com/lxc/incus"
@@ -178,6 +178,10 @@ src_install() {
 	newinitd "${FILESDIR}"/incus-user.initd incus-user || die
 	newinitd "${FILESDIR}"/incus-lxcfs.initd incus-lxcfs || die
 
+	dinit_newservice "${FILESDIR}"/incusd.dinit incusd
+	dinit_newservice "${FILESDIR}"/incus-user.dinit incus-user
+	dinit_newservice "${FILESDIR}"/incus-lxcfs.dinit incus-lxcfs
+
 	newconfd "${FILESDIR}"/incus.confd incus || die
 	newconfd "${FILESDIR}"/incus-user.confd incus-user || die
 	newconfd "${FILESDIR}"/incus-lxcfs.confd incus-lxcfs || die
@@ -198,21 +202,28 @@ src_install() {
 }
 
 pkg_postinst() {
-	if [[ -z ${ROOT} && -n "$( rc-service incusd status| grep started )"  ]]; then
-		einfo "Restarting incusd service."
-		if nofatal rc-service incusd restart ; then
-			eerror
-			eerror "Incus service failed to start after update."
-			eerror "Please check if your configuration for ${REPLACING_VERSIONS}"
-			eerror "is still valid for the new version."
-			eerror
-		else
-			ewarn
-			ewarn "Incus service was automatically restarted."
-			ewarn "If you are unable to 'lxc exec <containername>',"
-			ewarn "then you may need to restart all containers. "
-			ewarn "This can be done with /etc/init.d/incus stop; /etc/init.d/incus start."
-			ewarn
+	if [[ -z ${ROOT} ]]; then
+		if dinit_is_running; then
+			if dinitctl is-started incusd >/dev/null 2>&1; then
+				einfo "Restarting incusd service via dinitctl."
+				dinitctl restart incusd || eerror "Incus service failed to restart after update."
+			fi
+		elif command -v rc-service >/dev/null 2>&1 && [[ -n "$( rc-service incusd status 2>/dev/null | grep started )" ]]; then
+			einfo "Restarting incusd service."
+			if nofatal rc-service incusd restart ; then
+				eerror
+				eerror "Incus service failed to start after update."
+				eerror "Please check if your configuration for ${REPLACING_VERSIONS}"
+				eerror "is still valid for the new version."
+				eerror
+			else
+				ewarn
+				ewarn "Incus service was automatically restarted."
+				ewarn "If you are unable to 'lxc exec <containername>',"
+				ewarn "then you may need to restart all containers. "
+				ewarn "This can be done with /etc/init.d/incus stop; /etc/init.d/incus start."
+				ewarn
+			fi
 		fi
 	fi
 

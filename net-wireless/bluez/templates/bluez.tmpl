@@ -4,7 +4,7 @@ EAPI=7
 PYTHON_COMPAT=( python3+ )
 DISTUTILS_USE_PEP517=setuptools
 
-inherit autotools linux-info python-single-r1 readme.gentoo-r1 systemd udev multilib-minimal
+inherit autotools dinit linux-info python-single-r1 readme.gentoo-r1 systemd udev multilib-minimal
 
 DESCRIPTION="Bluetooth Tools and System Daemons for Linux"
 HOMEPAGE="http://www.bluez.org"
@@ -275,6 +275,7 @@ multilib_src_install_all() {
 
 	newinitd "${FILESDIR}"/bluetooth-init.d-r5 bluetooth
 	newconfd "${FILESDIR}"/bluetooth-conf.d bluetooth
+	dinit_newservice "${FILESDIR}"/bluetoothd.dinit bluetoothd
 
 	einstalldocs
 	use doc && dodoc doc/*.txt

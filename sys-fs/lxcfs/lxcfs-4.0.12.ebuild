@@ -2,7 +2,7 @@
 
 EAPI=7
 
-inherit autotools flag-o-matic
+inherit autotools dinit flag-o-matic
 
 DESCRIPTION="FUSE filesystem for LXC"
 HOMEPAGE="https://linuxcontainers.org/lxcfs/introduction/ https://github.com/lxc/lxcfs/"
@@ -45,6 +45,7 @@ src_install() {
 
 	newinitd "${FILESDIR}"/lxcfs.initd lxcfs
 	newconfd "${FILESDIR}"/lxcfs.confd lxcfs
+	dinit_newservice "${FILESDIR}"/lxcfs.dinit lxcfs
 
 	find "${ED}" -name '*.la' -delete || die
 }

@@ -3,7 +3,7 @@
 EAPI=7
 
 PYTHON_COMPAT=( python3+ )
-inherit autotools python-single-r1 systemd
+inherit autotools dinit python-single-r1 systemd
 
 MY_PV_MM=$(ver_cut 1-2)
 DESCRIPTION="syslog replacement with advanced filtering features"
@@ -13,7 +13,7 @@ SRC_URI="https://github.com/syslog-ng/syslog-ng/releases/download/syslog-ng-4.13
 LICENSE="GPL-2+ LGPL-2.1+"
 SLOT="0"
 KEYWORDS="*"
-IUSE="amqp caps dbi geoip2 http ipv6 json kafka libressl mongodb pacct python redis smtp snmp spoof-source systemd tcpd"
+IUSE="amqp caps dbi dinit geoip2 http ipv6 json kafka libressl mongodb pacct python redis smtp snmp spoof-source systemd tcpd"
 REQUIRED_USE="python? ( ${PYTHON_REQUIRED_USE} )"
 # unit tests require https://github.com/Snaipe/Criterion with additional deps
 RESTRICT="test"
@@ -81,10 +81,16 @@ src_prepare() {
 			-i contrib/systemd/syslog-ng@default || die
 	fi
 
+	local restart_cmd="/etc/init.d/syslog-ng reload"
+	if use systemd; then
+		restart_cmd="systemctl kill -s HUP syslog-ng@default"
+	elif use dinit; then
+		restart_cmd="dinitctl signal HUP syslog-ng"
+	fi
+
 	for f in syslog-ng.logrotate.hardened.in syslog-ng.logrotate.in; do
 		sed \
-			-e "s#@GENTOO_RESTART@#$(usex systemd "systemctl kill -s HUP syslog-ng@default" \
-				"/etc/init.d/syslog-ng reload")#g" \
+			-e "s#@GENTOO_RESTART@#${restart_cmd}#g" \
 			"${FILESDIR}/${f}" > "${T}/${f/.in/}" || die
 	done
 
@@ -159,6 +165,7 @@ src_install() {
 
 	newinitd "${FILESDIR}/syslog-ng.rc" syslog-ng
 	newconfd "${FILESDIR}/syslog-ng.confd" syslog-ng
+	dinit_newservice "${FILESDIR}"/syslog-ng.dinit syslog-ng
 	keepdir /etc/syslog-ng/patterndb.d /var/lib/syslog-ng
 	find "${D}" -name '*.la' -delete || die
 

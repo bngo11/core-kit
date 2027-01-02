@@ -12,5 +12,5 @@ REQUIRED_USE=ldns? ( ssl ) pie? ( !static ) static? ( !kerberos !pam ) xmss? ( s
 RESTRICT=!test? ( test )
 SLOT=0
 SRC_URI=https://github.com/openssh/openssh-portable/tarball/5e40d7ea67ed844661e51539d169c20f6c8cfc07 -> openssh-portable-10.7_p2-5e40d7e.tar.gz
-_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	libtool	5d35e1ee93a7edfd2052fe07b8771b95	multilib	d410501a125f99ffb560b0c523cd3d1e	pam	756a09f72c4cdbb55f2694c95f1e0860	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	user	875055ddd565382c728563992ae3abf7
-_md5_=436f1f6ea806db725e40b01d46567c1e
+_eclasses_=autotools	619846d0d85ed5d3334692c0215a603e	dinit	42767ffa782bf94a96e1610bf3d8359c	eutils	6e6c2737b59a4b982de6fb3ecefd87f8	flag-o-matic	d0939f99dd528dd0c5ec25284877bf5c	libtool	5d35e1ee93a7edfd2052fe07b8771b95	multilib	d410501a125f99ffb560b0c523cd3d1e	pam	756a09f72c4cdbb55f2694c95f1e0860	systemd	8c3f9423bff4e5cc84dcce3a41b355e8	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8	user	875055ddd565382c728563992ae3abf7
+_md5_=7fbed0b14e185e766726b51e09befc0e

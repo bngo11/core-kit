@@ -1,0 +1,6 @@
+type = process
+command = /usr/libexec/iwd
+smooth-recovery = true
+depends-on: dbus
+depends-on: pre-network.target
+before: network.target

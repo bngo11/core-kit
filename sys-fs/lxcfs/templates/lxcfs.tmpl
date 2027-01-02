@@ -2,7 +2,7 @@
 
 EAPI=7
 
-inherit meson
+inherit dinit meson
 
 DESCRIPTION="FUSE filesystem for LXC"
 HOMEPAGE="https://linuxcontainers.org/lxcfs/introduction/ https://github.com/lxc/lxcfs/"
@@ -41,6 +41,7 @@ src_install() {
 
 	newinitd "${FILESDIR}"/lxcfs.initd lxcfs
 	newconfd "${FILESDIR}"/lxcfs.confd lxcfs
+	dinit_newservice "${FILESDIR}"/lxcfs.dinit lxcfs
 
 	# we are using own init scripts, so do not need included
 	rm -rf "${ED}"/etc/rc.d

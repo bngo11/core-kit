@@ -5,7 +5,7 @@ EAPI="7"
 PYTHON_COMPAT=( python3+ )
 PYTHON_REQ_USE="gdbm"
 DISTUTILS_USE_PEP517=setuptools
-inherit autotools flag-o-matic mono-env python-single-r1 systemd user xdg-utils
+inherit autotools dinit flag-o-matic mono-env python-single-r1 systemd user xdg-utils
 
 DESCRIPTION="System which facilitates service discovery on a local network"
 HOMEPAGE="https://avahi.org/"
@@ -177,6 +177,8 @@ src_install() {
 	fi
 
 	dodoc docs/{AUTHORS,NEWS,README,TODO}
+
+	dinit_newservice "${FILESDIR}"/avahi-daemon.dinit avahi-daemon
 
 	find "${ED}" -name '*.la' -type f -delete || die
 }

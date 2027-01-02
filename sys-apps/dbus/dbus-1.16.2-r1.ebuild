@@ -3,7 +3,7 @@
 EAPI=7
 
 PYTHON_COMPAT=( python3+ )
-inherit meson flag-o-matic linux-info python-any-r1 readme.gentoo-r1 systemd virtualx user
+inherit dinit meson flag-o-matic linux-info python-any-r1 readme.gentoo-r1 systemd virtualx user
 
 DESCRIPTION="A message bus system, a simple way for applications to talk to each other"
 HOMEPAGE="https://dbus.freedesktop.org/"
@@ -136,6 +136,16 @@ src_install() {
 	newinitd "${T}"/dbus.initd dbus
 	exeinto /etc/user/init.d
 	newexe "${FILESDIR}/dbus.user.initd" dbus
+
+	# Chimera-style dinit system + user services and tmpfiles
+	dinit_newservice "${FILESDIR}"/dbus.dinit dbus
+	dinit_enable dbus
+	dinit_doscript "${FILESDIR}"/dbus-session-wrapper
+	dinit_newuser "${FILESDIR}"/dbus.user.dinit dbus
+	dinit_enable_user dbus
+
+	insinto /usr/lib/tmpfiles.d
+	newins "${FILESDIR}"/dbus.tmpfiles dbus.conf
 
 	if use X; then
 		# dbus X session script (#77504)

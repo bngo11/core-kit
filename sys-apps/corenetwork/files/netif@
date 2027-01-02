@@ -1,0 +1,6 @@
+type = scripted
+command = /usr/libexec/dinit/netif-run start $1
+stop-command = /usr/libexec/dinit/netif-run stop $1
+depends-on: local.target
+depends-on: pre-network.target
+before: network.target

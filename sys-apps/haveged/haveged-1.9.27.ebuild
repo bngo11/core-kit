@@ -2,6 +2,8 @@
 
 EAPI=7
 
+inherit dinit
+
 DESCRIPTION="A simple entropy daemon using the HAVEGE algorithm"
 HOMEPAGE="http://www.issihosts.com/haveged/"
 #SRC_URI="https://github.com/jirka-h/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
@@ -33,6 +35,7 @@ src_install() {
 	# Install gentoo ones instead
 	newinitd "${FILESDIR}"/haveged-init.d.3 haveged
 	newconfd "${FILESDIR}"/haveged-conf.d haveged
+	dinit_newservice "${FILESDIR}"/haveged.dinit haveged
 
 	insinto /etc
 	doins "${FILESDIR}"/haveged.conf

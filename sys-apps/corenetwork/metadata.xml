@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "http://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<use>
+		<flag name="dinit">Install dinit template service (netif@) and runner for corenetwork</flag>
+		<flag name="openrc">Install OpenRC netif.tmpl and net.lo init scripts</flag>
+	</use>
+</pkgmetadata>

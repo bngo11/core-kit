@@ -1,0 +1,4 @@
+type = process
+command = /usr/sbin/incus-user --group incus
+smooth-recovery = true
+depends-on: incusd

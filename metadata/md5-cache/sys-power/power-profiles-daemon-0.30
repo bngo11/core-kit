@@ -10,5 +10,5 @@ LICENSE=GPL-3+
 RDEPEND=|| ( dev-lang/python:3.12 dev-lang/python:3.14 ) >=dev-libs/libgudev-237 >=sys-auth/polkit-0.120[introspection] >=dev-python/shtab-1.7 >=dev-python/pygobject-3.48:3
 SLOT=0
 SRC_URI=https://gitlab.freedesktop.org/hadess/power-profiles-daemon/-/archive/0.30/power-profiles-daemon-0.30.tar.gz -> power-profiles-daemon-0.30.tar.gz
-_eclasses_=eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	meson	925fd6f21efd1561d852f29944a6ca39	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	ninja-utils	3c9ca3fcf7c239db0c2d770ade8609ad	python-any-r1	535228020ecaff41cf3539a63513bf58	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
-_md5_=78102ba91277aa255b454bc17785c21c
+_eclasses_=dinit	42767ffa782bf94a96e1610bf3d8359c	eapi8-dosym	cd7d420bb5be5ee079f27239ce76b8f5	meson	925fd6f21efd1561d852f29944a6ca39	multilib	d410501a125f99ffb560b0c523cd3d1e	multiprocessing	cac3169468f893670dac3e7cb940e045	ninja-utils	3c9ca3fcf7c239db0c2d770ade8609ad	python-any-r1	535228020ecaff41cf3539a63513bf58	python-utils-r1	052a30a720da8eeb2b02de31c5d84208	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=863cf8402083fbfa30ee067eab4ccf0e

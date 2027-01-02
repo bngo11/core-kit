@@ -4,7 +4,7 @@ EAPI=7
 
 PYTHON_COMPAT=( python3+ )
 
-inherit bash-completion-r1 linux-info meson python-any-r1 readme.gentoo-r1 user
+inherit bash-completion-r1 dinit linux-info meson python-any-r1 readme.gentoo-r1 user
 
 DESCRIPTION="C toolkit to manipulate virtual machines"
 HOMEPAGE="https://www.libvirt.org/"
@@ -298,6 +298,10 @@ src_install() {
 	newinitd "${FILESDIR}/libvirt-guests.init-r4" libvirt-guests
 	newinitd "${FILESDIR}/virtlockd.init-r2" virtlockd
 	newinitd "${FILESDIR}/virtlogd.init-r2" virtlogd
+
+	dinit_newservice "${FILESDIR}/libvirtd.dinit" libvirtd
+	dinit_newservice "${FILESDIR}/virtlockd.dinit" virtlockd
+	dinit_newservice "${FILESDIR}/virtlogd.dinit" virtlogd
 
 	newconfd "${FILESDIR}/libvirtd.confd-r5" libvirtd
 	newconfd "${FILESDIR}/libvirt-guests.confd" libvirt-guests

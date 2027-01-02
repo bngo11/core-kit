@@ -4,7 +4,7 @@ EAPI=6
 
 WANT_AUTOMAKE="none"
 
-inherit autotools cron flag-o-matic pam user eapi7-ver
+inherit autotools cron dinit flag-o-matic pam user eapi7-ver
 
 DESCRIPTION="A command scheduler with extended capabilities over cron and anacron"
 HOMEPAGE="http://fcron.free.fr/"
@@ -175,8 +175,8 @@ src_install() {
 	use pam && newpamd "${T}"/fcrontab.pam fcrontab
 
 	newinitd "${FILESDIR}"/fcron.init-r5 fcron
-
 	newconfd "${FILESDIR}"/fcron.confd fcron
+	dinit_newservice "${FILESDIR}"/fcron.dinit fcron
 
 	newdoc files/fcron.conf fcron.conf.sample
 

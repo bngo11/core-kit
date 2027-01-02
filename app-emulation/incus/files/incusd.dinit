@@ -1,0 +1,8 @@
+type = process
+command = /usr/sbin/incusd --group incus-admin
+termsignal = PWR
+stop-timeout = 60
+smooth-recovery = true
+depends-on: local.target
+depends-on: network.target
+waits-for: incus-lxcfs
