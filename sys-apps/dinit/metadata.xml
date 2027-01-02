@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "http://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<use>
+		<flag name="caps">Enable POSIX capabilities support via sys-libs/libcap</flag>
+		<flag name="cgroups">Enable Linux cgroups support</flag>
+		<flag name="initgroups">Initialize supplementary groups for run-as services</flag>
+		<flag name="ioprio">Enable Linux I/O priority support for services</flag>
+		<flag name="oom-adj">Enable Linux OOM score adjustment for services</flag>
+		<flag name="sysv-utils">Install unprefixed shutdown/reboot/poweroff/halt binaries in /sbin</flag>
+		<flag name="utmpx">Enable utmp/utmpx login accounting support</flag>
+	</use>
+</pkgmetadata>

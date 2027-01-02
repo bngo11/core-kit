@@ -1,0 +1,3 @@
+# Let dinit provide /sbin/{init,halt,poweroff,reboot,shutdown} once sysvinit/openrc are gone
+sys-apps/dinit sysv-utils
+sys-apps/dinit-chimera sysv-utils

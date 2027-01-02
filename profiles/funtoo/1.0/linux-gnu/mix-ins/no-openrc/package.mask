@@ -1,0 +1,3 @@
+# Mask OpenRC and sysvinit on pure-dinit installations
+sys-apps/openrc
+sys-apps/sysvinit

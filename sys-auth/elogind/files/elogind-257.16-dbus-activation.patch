@@ -1,0 +1,39 @@
+From: q66 <q66@chimera-linux.org>
+Subject: [PATCH] implement dinit readiness notification and dbus activation (rebased for 257.16)
+---
+ src/login/logind.c                          | 10 ++++++++++
+ src/login/org.freedesktop.login1.service.in |  2 +-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/login/logind.c b/src/login/logind.c
+index db88fc3..6b33916 100644
+--- a/src/login/logind.c
++++ b/src/login/logind.c
+@@ -1436,6 +1436,16 @@
+ #endif // 1
+ 
+         notify_message = notify_start(NOTIFY_READY, NOTIFY_STOPPING);
++        /* dinit readiness notification */
++        const char *rvar = getenv("LOGIND_READY_FD");
++        if (rvar) {
++                int fdnum = atoi(rvar);
++                errno = 0;
++                if (fdnum && fcntl(fdnum, F_GETFD) >= 0) {
++                        write(fdnum, "READY=1\n", sizeof("READY=1"));
++                        close(fdnum);
++                }
++        }
+         return manager_run(m);
+ }
+ 
+diff --git a/src/login/org.freedesktop.login1.service.in b/src/login/org.freedesktop.login1.service.in
+index 822f476..283414c 100644
+--- a/src/login/org.freedesktop.login1.service.in
++++ b/src/login/org.freedesktop.login1.service.in
+@@ -7,5 +7,5 @@
+ 
+ [D-BUS Service]
+ Name=org.freedesktop.login1
+-Exec={{LIBEXECDIR}}/elogind --daemon
++Exec=/usr/bin/dinitctl --quiet start elogind
+ User=root

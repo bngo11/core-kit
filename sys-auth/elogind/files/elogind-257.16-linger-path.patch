@@ -1,0 +1,64 @@
+From: q66 <q66@chimera-linux.org>
+Subject: [PATCH] use turnstile's path for lingering (rebased for 257.16)
+---
+ src/login/logind-dbus.c | 6 +++---
+ src/login/logind-user.c | 2 +-
+ src/login/logind.c      | 4 ++--
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/login/logind-dbus.c b/src/login/logind-dbus.c
+index a9c954c..7f27c0b 100644
+--- a/src/login/logind-dbus.c
++++ b/src/login/logind-dbus.c
+@@ -1642,8 +1642,8 @@
+         if (r == 0)
+                 return 1; /* No authorization for now, but the async polkit stuff will call us again when it has it */
+ 
+-        (void) mkdir_p_label("/var/lib/elogind", 0755);
+-        r = mkdir_safe_label("/var/lib/elogind/linger", 0755, 0, 0, MKDIR_WARN_MODE);
++        (void) mkdir_p_label("/var/lib/turnstiled", 0755);
++        r = mkdir_safe_label("/var/lib/turnstiled/linger", 0755, 0, 0, MKDIR_WARN_MODE);
+         if (r < 0)
+                 return r;
+ 
+@@ -1655,7 +1655,7 @@
+         if (!escaped)
+                 return -ENOMEM;
+ 
+-        path = strjoina("/var/lib/elogind/linger/", escaped);
++        path = strjoina("/var/lib/turnstiled/linger/", escaped);
+ 
+         if (enable) {
+                 r = touch(path);
+diff --git a/src/login/logind-user.c b/src/login/logind-user.c
+index d4d390d..2b3331f 100644
+--- a/src/login/logind-user.c
++++ b/src/login/logind-user.c
+@@ -743,7 +743,7 @@
+         if (!cc)
+                 return -ENOMEM;
+ 
+-        p = strjoina("/var/lib/elogind/linger/", cc);
++        p = strjoina("/var/lib/turnstiled/linger/", cc);
+         if (access(p, F_OK) < 0) {
+                 if (errno != ENOENT)
+                         return -errno;
+diff --git a/src/login/logind.c b/src/login/logind.c
+index 1fa58aa..927f13d 100644
+--- a/src/login/logind.c
++++ b/src/login/logind.c
+@@ -334,12 +334,12 @@
+ 
+         assert(m);
+ 
+-        d = opendir("/var/lib/elogind/linger");
++        d = opendir("/var/lib/turnstiled/linger");
+         if (!d) {
+                 if (errno == ENOENT)
+                         return 0;
+ 
+-                return log_error_errno(errno, "Failed to open /var/lib/elogind/linger/: %m");
++                return log_error_errno(errno, "Failed to open /var/lib/turnstiled/linger/: %m");
+         }
+ 
+         FOREACH_DIRENT(de, d, return -errno) {

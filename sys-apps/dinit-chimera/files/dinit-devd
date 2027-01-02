@@ -1,0 +1,27 @@
+#!/bin/sh
+# Early device manager helper for dinit-chimera on Funtoo (eudev/udev)
+
+set -eu
+
+UDEVD=$(command -v udevd || echo /sbin/udevd)
+UDEVADM=$(command -v udevadm || echo /sbin/udevadm)
+
+case "${1:-}" in
+	start)
+		exec "${UDEVD}" --daemon
+		;;
+	stop)
+		exec "${UDEVADM}" control --exit
+		;;
+	trigger)
+		"${UDEVADM}" trigger --action=add --type=subsystems
+		exec "${UDEVADM}" trigger --action=add --type=devices
+		;;
+	settle)
+		exec "${UDEVADM}" settle
+		;;
+	*)
+		echo "Usage: $0 {start|stop|trigger|settle}" >&2
+		exit 1
+		;;
+esac

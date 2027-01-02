@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "http://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<use>
+		<flag name="dinit">Install the dinit user-session backend and turnstiled dinit service</flag>
+		<flag name="man">Build and install manpages using app-text/scdoc</flag>
+		<flag name="runit">Install the runit user-session backend</flag>
+	</use>
+</pkgmetadata>

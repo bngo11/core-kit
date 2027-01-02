@@ -13,12 +13,13 @@ KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~mips ~ppc ~ppc64 ~riscv ~x86"
 
 LICENSE="MIT"
 SLOT="0"
-IUSE="caps debug elogind gnome-keyring homed minimal mktemp +nullok pam_krb5 pam_ssh +passwdqc pwhistory pwquality securetty selinux sha512 sssd systemd +yescrypt turnstile"
+IUSE="caps debug elogind gnome-keyring homed minimal mktemp +nullok +openrc pam_krb5 pam_ssh +passwdqc pwhistory pwquality securetty selinux sha512 sssd systemd turnstile +yescrypt"
 
 RESTRICT="binchecks"
 
 REQUIRED_USE="
 	?? ( elogind systemd )
+	?? ( openrc systemd )
 	?? ( passwdqc pwquality )
 	?? ( sha512 yescrypt )
 	pwhistory? ( || ( passwdqc pwquality ) )
@@ -33,6 +34,7 @@ RDEPEND="
 	elogind? ( sys-auth/elogind[pam] )
 	gnome-keyring? ( gnome-base/gnome-keyring[pam] )
 	mktemp? ( sys-auth/pam_mktemp )
+	openrc? ( sys-apps/openrc[pam] )
 	pam_krb5? (
 		>=sys-libs/pam-${MIN_PAM_REQ}
 		sys-auth/pam_krb5
@@ -46,7 +48,6 @@ RDEPEND="
 	homed? ( sys-apps/systemd[homed] )
 	systemd? ( sys-apps/systemd[pam] )
 	!systemd? (
-		sys-apps/openrc[pam]
 		!elogind? ( sys-auth/pam_xdg )
 	)
 	yescrypt? ( sys-libs/libxcrypt[system] )
@@ -82,6 +83,7 @@ src_configure() {
 		$(usex minimal '--minimal' '')
 		$(usex mktemp '--mktemp' '')
 		$(usex nullok '--nullok' '')
+		$(usex openrc '--openrc' '')
 		$(usex pam_krb5 '--krb5' '')
 		$(usex pam_ssh '--pam-ssh' '')
 		$(usex passwdqc '--passwdqc' '')
@@ -89,7 +91,7 @@ src_configure() {
 		$(usex pwquality '--pwquality' '')
 		$(usex securetty '--securetty' '')
 		$(usex selinux '--selinux' '')
-		$(usex systemd '--systemd' '--openrc')
+		$(usex systemd '--systemd' '')
 		$(usex sssd '--sssd' '')
 		$(usex turnstile '--turnstile' '')
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "http://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<use>
+		<flag name="dinit">Enable Chimera-style dinit + turnstile integration (delegates XDG_RUNTIME_DIR and lingering to turnstile, enables dinit readiness/D-Bus activation)</flag>
+		<flag name="openrc">Use OpenRC cgroup controller and init integration</flag>
+	</use>
+</pkgmetadata>

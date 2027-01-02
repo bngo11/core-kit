@@ -1,0 +1,2 @@
+# Enable turnstile in PAM for per-user dinit session management
+sys-auth/pambase turnstile

@@ -1,0 +1,7 @@
+# Remove OpenRC from @system (matches base/packages and flavor/minimal/packages)
+-*sys-apps/openrc
+
+# Add dinit, core boot services, and turnstile user session tracker to @system
+*sys-apps/dinit
+*sys-apps/dinit-chimera
+*sys-apps/turnstile

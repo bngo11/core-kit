@@ -1,0 +1,5 @@
+# Enable dinit service manager support and disable OpenRC defaults.
+# Note: This mix-in intentionally leaves sys-apps/openrc unmasked so systems
+# can dual-boot OpenRC and dinit (via init=/usr/bin/dinit) during migration.
+# Pair with the no-openrc mix-in for pure-dinit installations.
+USE="dinit -openrc"

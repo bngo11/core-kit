@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile configure install postinst test
+DEPEND=caps? ( sys-libs/libcap )
+DESCRIPTION=Service manager and init system with dependency tracking
+EAPI=7
+HOMEPAGE=https://davmac.org/projects/dinit
+IUSE=caps +cgroups +initgroups +ioprio +oom-adj sysv-utils utmpx
+KEYWORDS=*
+LICENSE=Apache-2.0
+RDEPEND=caps? ( sys-libs/libcap ) sysv-utils? ( !sys-apps/sysvinit !sys-apps/openrc[sysv-utils] )
+SLOT=0
+SRC_URI=https://github.com/davmac314/dinit/archive/v0.23.0.tar.gz -> dinit-0.23.0.tar.gz
+_eclasses_=bash-completion-r1	69a79f8e32ae338dd3d724beb11cb964	dinit	42767ffa782bf94a96e1610bf3d8359c	multilib	d410501a125f99ffb560b0c523cd3d1e	toolchain-funcs	e0d829078731b201984b8e02bfddd4e8
+_md5_=c98a2d6a85b8c0e74269fbfb0e014b6c
