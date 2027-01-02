@@ -1,104 +1,107 @@
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=6
-PYTHON_COMPAT=( python3+ )
-DISTUTILS_USE_PEP517=setuptools
+EAPI=8
+
 DISTUTILS_OPTIONAL=1
-inherit distutils-r1 eutils libtool multilib multilib-minimal
+DISTUTILS_USE_PEP517=setuptools
+PYTHON_COMPAT=( python3+ )
+
+inherit distutils-r1 libtool
 
 LIBNL_P=${P/_/-}
-LIBNL_DIR=${PV/_/}
-LIBNL_DIR=${LIBNL_DIR//./_}
 
 DESCRIPTION="Libraries providing APIs to netlink protocol based Linux kernel interfaces"
-HOMEPAGE="http://www.infradead.org/~tgr/libnl/ https://github.com/thom311/libnl"
+HOMEPAGE="https://www.infradead.org/~tgr/libnl/ https://github.com/thom311/libnl"
 SRC_URI="
 	{{ src_uri }}
 "
+
 LICENSE="LGPL-2.1 utils? ( GPL-2 )"
 SLOT="3"
 KEYWORDS="*"
-IUSE="+debug static-libs python +threads utils"
+IUSE="+debug python static-libs +threads utils"
 
 RDEPEND="
 	python? ( ${PYTHON_DEPS} )
 "
 DEPEND="
 	${RDEPEND}
-	python? ( dev-lang/swig )
+"
+BDEPEND="
 	sys-devel/bison
 	sys-devel/flex
+	virtual/pkgconfig
+	python? (
+		${PYTHON_DEPS}
+		${DISTUTILS_DEPS}
+		dev-lang/swig
+	)
 "
 REQUIRED_USE="
 	python? ( ${PYTHON_REQUIRED_USE} )
 "
-DOCS=(
-	ChangeLog
-)
 
-S=${WORKDIR}/${LIBNL_P}
+DOCS=( ChangeLog )
 
-MULTILIB_WRAPPED_HEADERS=(
-	# we do not install CLI stuff for non-native
-	/usr/include/libnl3/netlink/cli/addr.h
-	/usr/include/libnl3/netlink/cli/class.h
-	/usr/include/libnl3/netlink/cli/cls.h
-	/usr/include/libnl3/netlink/cli/ct.h
-	/usr/include/libnl3/netlink/cli/exp.h
-	/usr/include/libnl3/netlink/cli/link.h
-	/usr/include/libnl3/netlink/cli/neigh.h
-	/usr/include/libnl3/netlink/cli/qdisc.h
-	/usr/include/libnl3/netlink/cli/route.h
-	/usr/include/libnl3/netlink/cli/rule.h
-	/usr/include/libnl3/netlink/cli/tc.h
-	/usr/include/libnl3/netlink/cli/utils.h
-)
+S="${WORKDIR}/${LIBNL_P}"
 
 src_prepare() {
 	default
-
 	elibtoolize
 
 	if use python; then
-		cd "${S}"/python || die
-		distutils-r1_src_prepare
-	fi
+		# SWIG 4.5.0+ removed Python 2 C-API compatibility macros (PyInt_*, PyString_*).
+		sed -i \
+			-e 's/PyInt_Check/PyLong_Check/g' \
+			-e 's/PyInt_AsLong/PyLong_AsLong/g' \
+			-e 's/PyInt_FromLong/PyLong_FromLong/g' \
+			-e 's/PyString_Check/PyBytes_Check/g' \
+			-e 's/PyString_AsString/PyBytes_AsString/g' \
+			python/netlink/capi.i python/netlink/genl/capi.i || die
 
-	# out-of-source build broken
-	# https://github.com/thom311/libnl/pull/58
-	multilib_copy_sources
+		# Use setuptools directly and ensure build_ext generates SWIG capi.py
+		# modules before build_py packages them into the wheel.
+		sed -i \
+			-e 's/from distutils.core import setup, Extension/from setuptools import setup, Extension\nfrom setuptools.command.build_py import build_py as _build_py\n\nclass build_py(_build_py):\n    def run(self):\n        self.run_command("build_ext")\n        super().run()/' \
+			-e 's/ext_modules=\[netlink_capi, route_capi, genl_capi\],/ext_modules=[netlink_capi, route_capi, genl_capi],\n    cmdclass={"build_py": build_py},/' \
+			python/setup.py.in || die
+
+		pushd "${S}"/python >/dev/null || die
+		distutils-r1_src_prepare
+		popd >/dev/null || die
+	fi
 }
 
-multilib_src_configure() {
+src_configure() {
+	export YACC=yacc.bison
 	econf \
-		$(multilib_native_use_enable utils cli) \
+		$(use_enable utils cli) \
 		$(use_enable debug) \
 		$(use_enable static-libs static) \
-		$(use_enable threads) \
+		$(use_enable threads pthreads) \
 		--disable-silent-rules
 }
 
-multilib_src_compile() {
+src_compile() {
 	default
 
-	if multilib_is_native_abi && use python; then
-		cd python || die
+	if use python; then
+		pushd python >/dev/null || die
 		distutils-r1_src_compile
+		popd >/dev/null || die
 	fi
 }
 
-multilib_src_install() {
-	emake DESTDIR="${D}" install
+src_install() {
+	default
 
-	if multilib_is_native_abi && use python; then
+	if use python; then
 		# Unset DOCS= since distutils-r1.eclass interferes
 		local DOCS=()
-		cd python || die
+		pushd python >/dev/null || die
 		distutils-r1_src_install
+		popd >/dev/null || die
 	fi
-}
 
-multilib_src_install_all() {
-	einstalldocs
-	prune_libtool_files --modules
+	find "${ED}" -name '*.la' -delete || die
 }
